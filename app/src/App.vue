@@ -4,8 +4,9 @@ import BottomNav from "./components/BottomNav.vue";
 import ExploreView from "./views/ExploreView.vue";
 import CalendarView from "./views/CalendarView.vue";
 import HistoryView from "./views/HistoryView.vue";
+import AccountView from "./views/AccountView.vue";
 
-const VIEWS = { explore: ExploreView, calendar: CalendarView, history: HistoryView };
+const VIEWS = { explore: ExploreView, calendar: CalendarView, history: HistoryView, account: AccountView };
 
 // The current view lives in the URL hash (#calendar…) so the back button and reloads work.
 const viewFromHash = () => (location.hash.slice(1) in VIEWS ? location.hash.slice(1) : "explore");

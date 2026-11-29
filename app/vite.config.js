@@ -27,6 +27,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Sign-in routes (Naver) are server functions: never answer them with the cached app.
+        navigateFallbackDenylist: [/^\/api\//],
         // The data file changes daily: try the network first, fall back to cache offline.
         runtimeCaching: [
           {

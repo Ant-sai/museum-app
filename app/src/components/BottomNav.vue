@@ -6,6 +6,7 @@ const ITEMS = [
   { id: "explore", label: "Explore" },
   { id: "calendar", label: "Calendar" },
   { id: "history", label: "Visit History" },
+  { id: "account", label: "Account" },
 ];
 </script>
 
@@ -29,6 +30,10 @@ const ITEMS = [
           <rect x="3.5" y="5" width="17" height="15.5" rx="1" />
           <path d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" />
         </svg>
+        <svg v-else-if="item.id === 'account'" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="4" />
+          <path d="M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6" />
+        </svg>
         <svg v-else viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 6.5C10 5 7 4.6 3.5 5v14c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5v14" />
         </svg>
@@ -51,7 +56,7 @@ const ITEMS = [
 }
 .bottom-nav__inner {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   max-width: 640px;
   margin: 0 auto;
 }
