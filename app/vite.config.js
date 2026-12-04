@@ -9,9 +9,9 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg", "app-logo.jpeg"],
+      includeAssets: ["icon.svg", "moi-logo.jpeg"],
       manifest: {
-        name: "모이",
+        name: "모이 — Art & Culture",
         short_name: "모이",
         description: "Discover current and upcoming exhibitions in Seoul galleries",
         lang: "en",
