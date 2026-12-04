@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "app-logo.jpeg"],
       manifest: {
-        name: "The Moment of Exhibition",
+        name: "모이",
         short_name: "모이",
         description: "Discover current and upcoming exhibitions in Seoul galleries",
         lang: "en",
