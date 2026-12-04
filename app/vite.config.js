@@ -9,7 +9,7 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["icon.svg", "app-logo.jpeg"],
       manifest: {
         name: "The Moment of Exhibition",
         short_name: "Exhibitions",
