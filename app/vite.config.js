@@ -12,7 +12,7 @@ export default defineConfig({
       includeAssets: ["icon.svg", "app-logo.jpeg"],
       manifest: {
         name: "The Moment of Exhibition",
-        short_name: "Exhibitions",
+        short_name: "모이",
         description: "Discover current and upcoming exhibitions in Seoul galleries",
         lang: "en",
         // Same value as --color-bg in src/style.css (the manifest cannot read CSS variables).
