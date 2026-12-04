@@ -6,6 +6,8 @@ Current and upcoming exhibitions in Seoul galleries, as a mobile web app (PWA).
 
 Inspired by the Korean word for birdseed, 모이 gathers exhibitions and other cultural experiences as seeds of inspiration—nourishing curiosity and helping us expand our lives through culture.
 
+## Project structure
+
 ```
 scrapers/          one script per gallery + build.mjs that merges them
 app/               Vue 3 + Vite PWA
