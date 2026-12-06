@@ -28,18 +28,30 @@ const imageFailed = ref(false);
       <div v-else class="card__image-fallback label" role="img" :aria-label="`${exhibition.name} image unavailable`">
         {{ galleryName }}
       </div>
-      <button
-        class="card__save"
-        type="button"
-        :aria-pressed="saved"
-        :aria-label="`${saved ? 'Remove' : 'Save'} ${exhibition.name} ${saved ? 'from' : 'to'} saved exhibitions`"
-        @click="toggleSaved(exhibition.url)"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 3.75h12a1 1 0 0 1 1 1v16l-7-4.5-7 4.5v-16a1 1 0 0 1 1-1z" />
-          <path v-if="saved" d="m9 10 2.2 2.2L15.5 8" />
-        </svg>
-      </button>
+      <div class="card__actions">
+        <a
+          class="card__action"
+          :href="`#review/${encodeURIComponent(exhibition.url)}`"
+          :aria-label="`Write a review of ${exhibition.name}`"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.5 4.5 19.5 8.5 8.5 19.5H4.5V15.5z" />
+            <path d="m13 7 4 4" />
+          </svg>
+        </a>
+        <button
+          class="card__action"
+          type="button"
+          :aria-pressed="saved"
+          :aria-label="`${saved ? 'Remove' : 'Save'} ${exhibition.name} ${saved ? 'from' : 'to'} saved exhibitions`"
+          @click="toggleSaved(exhibition.url)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3.75h12a1 1 0 0 1 1 1v16l-7-4.5-7 4.5v-16a1 1 0 0 1 1-1z" />
+            <path v-if="saved" d="m9 10 2.2 2.2L15.5 8" />
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="card__body">
       <p class="card__gallery-line label">
@@ -93,11 +105,15 @@ const imageFailed = ref(false);
   padding: 16px;
   text-transform: uppercase;
 }
-.card__save {
+.card__actions {
   position: absolute;
   z-index: 1;
   top: 12px;
   right: 12px;
+  display: flex;
+  gap: 8px;
+}
+.card__action {
   display: grid;
   width: 40px;
   height: 40px;
@@ -108,7 +124,7 @@ const imageFailed = ref(false);
   color: var(--color-text);
   transition: color var(--duration) var(--ease);
 }
-.card__save svg {
+.card__action svg {
   width: 20px;
   fill: none;
   stroke: currentColor;
@@ -116,7 +132,7 @@ const imageFailed = ref(false);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.card__save[aria-pressed="true"] {
+.card__action[aria-pressed="true"] {
   color: var(--color-accent);
 }
 .card__body {

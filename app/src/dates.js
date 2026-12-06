@@ -48,3 +48,6 @@ export function countdown(e, today = todaySeoul()) {
   }
   return null;
 }
+
+/** "2026-08-28" → "28 August 2026" */
+export const formatDay = (iso) => fmt(iso, { day: "numeric", month: "long", year: "numeric" });

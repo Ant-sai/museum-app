@@ -9,7 +9,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env
 export const authConfigured = Boolean(url && anonKey);
 
 // PKCE returns "?code=…" rather than tokens in the hash, which the app uses for routing.
-const supabase = authConfigured ? createClient(url, anonKey, { auth: { flowType: "pkce" } }) : null;
+export const supabase = authConfigured ? createClient(url, anonKey, { auth: { flowType: "pkce" } }) : null;
 
 const user = ref(null);
 const ready = ref(!authConfigured);
@@ -37,15 +37,33 @@ async function init() {
   ready.value = true;
 
   if (returning) {
-    // Clean the URL and show the Account tab the user signed in from.
-    history.replaceState(null, "", appUrl() + "#account");
+    // Clean the URL and go back to the page that asked for sign-in, or to the Account tab.
+    history.replaceState(null, "", appUrl() + (takeReturnTo() || "#account"));
     dispatchEvent(new HashChangeEvent("hashchange"));
   }
 }
 
+// A page that needs an account (History, writing a review) remembers itself here so
+// sign-in, including a round trip through Google, Kakao or Naver, comes back to it.
+const RETURN_KEY = "authReturnTo";
+function takeReturnTo() {
+  const hash = sessionStorage.getItem(RETURN_KEY);
+  sessionStorage.removeItem(RETURN_KEY);
+  return hash;
+}
+export function requireSignIn() {
+  sessionStorage.setItem(RETURN_KEY, location.hash || "#");
+  location.hash = "account";
+}
+
 if (supabase) {
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
     user.value = session?.user ?? null;
+    // Email sign-in happens in the page; redirect sign-ins are handled by init.
+    if (event === "SIGNED_IN" && ready.value) {
+      const hash = takeReturnTo();
+      if (hash) location.hash = hash;
+    }
   });
   init();
 }

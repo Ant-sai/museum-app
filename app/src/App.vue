@@ -1,18 +1,24 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import BottomNav from "./components/BottomNav.vue";
 import ExploreView from "./views/ExploreView.vue";
 import CalendarView from "./views/CalendarView.vue";
 import HistoryView from "./views/HistoryView.vue";
 import AccountView from "./views/AccountView.vue";
+import ReviewView from "./views/ReviewView.vue";
 
-const VIEWS = { explore: ExploreView, calendar: CalendarView, history: HistoryView, account: AccountView };
+const VIEWS = { explore: ExploreView, calendar: CalendarView, history: HistoryView, account: AccountView, review: ReviewView };
 
-// The current view lives in the URL hash (#calendar…) so the back button and reloads work.
-const viewFromHash = () => (location.hash.slice(1) in VIEWS ? location.hash.slice(1) : "explore");
-const view = ref(viewFromHash());
+// The current view lives in the URL hash (#calendar, #review/<exhibition url>…)
+// so the back button and reloads work.
+function parseHash() {
+  const [name, ...rest] = location.hash.slice(1).split("/");
+  return name in VIEWS ? { view: name, param: decodeURIComponent(rest.join("/")) } : { view: "explore", param: "" };
+}
+const route = ref(parseHash());
+const view = computed(() => route.value.view);
 const onHashChange = () => {
-  view.value = viewFromHash();
+  route.value = parseHash();
   window.scrollTo(0, 0);
 };
 onMounted(() => window.addEventListener("hashchange", onHashChange));
@@ -43,11 +49,18 @@ onMounted(load);
 <template>
   <div class="app">
     <!-- KeepAlive keeps each view's filters and selection when switching tabs. -->
-    <KeepAlive>
-      <component :is="VIEWS[view]" :data="data" :error="error" @retry="load" />
+    <!-- The review form is left out so each review starts from a blank form. -->
+    <KeepAlive exclude="ReviewView">
+      <component
+        :is="VIEWS[view]"
+        v-bind="view === 'review' ? { exhibitionUrl: route.param } : {}"
+        :data="data"
+        :error="error"
+        @retry="load"
+      />
     </KeepAlive>
   </div>
-  <BottomNav :current="view" @navigate="navigate" />
+  <BottomNav :current="view === 'review' ? 'explore' : view" @navigate="navigate" />
 </template>
 
 <style scoped>

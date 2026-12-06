@@ -72,3 +72,11 @@ Setup:
    `NAVER_CLIENT_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel.
 
 `npm run dev` doesn't run the `/api` functions: use `vercel dev` to try Naver sign-in locally.
+
+## Visit history and reviews
+
+Signed-in users write a review of an exhibition with the pencil on its card in Explore (at least one
+photo, plus text); it then appears in the Visit History tab, which can show photos only or photos
+with text. Reviews are private to their author. Before first use, run
+[`supabase/reviews.sql`](supabase/reviews.sql) once in **Supabase > SQL Editor**: it creates the
+`reviews` table, the private `review-photos` storage bucket, and the access rules for both.
