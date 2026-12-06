@@ -73,7 +73,7 @@ const updatedAt = computed(() =>
   <div class="page">
     <header class="header">
       <div class="header__brand-row">
-        <h1 class="header__title caps">The Moment of Exhibition</h1>
+        <h1 class="header__title caps">Explore</h1>
         <button
           class="icon-btn"
           type="button"

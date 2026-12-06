@@ -9,10 +9,10 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["icon.svg", "moi-logo.jpeg"],
       manifest: {
-        name: "The Moment of Exhibition",
-        short_name: "Exhibitions",
+        name: "모이 — Art & Culture",
+        short_name: "모이",
         description: "Discover current and upcoming exhibitions in Seoul galleries",
         lang: "en",
         // Same value as --color-bg in src/style.css (the manifest cannot read CSS variables).
