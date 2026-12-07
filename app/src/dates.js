@@ -1,6 +1,39 @@
 // All galleries are in Seoul (or follow its calendar), so "today" is Seoul's date.
 export const todaySeoul = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
 
+const padMonthPart = (value) => String(value).padStart(2, "0");
+
+/** Shift a YYYY-MM month key using UTC so local timezone changes cannot affect it. */
+export function shiftIsoMonth(isoMonth, offset) {
+  const [year, month] = isoMonth.split("-").map(Number);
+  const shifted = new Date(Date.UTC(year, month - 1 + offset, 1));
+  return `${shifted.getUTCFullYear()}-${padMonthPart(shifted.getUTCMonth() + 1)}`;
+}
+
+/** Format a YYYY-MM month key in the requested locale. */
+export function formatMonthLabel(isoMonth, locale = "en-GB") {
+  return new Date(`${isoMonth}-01T00:00:00Z`).toLocaleDateString(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** Build leading blank and date cells; padToWeeks adds trailing blanks to complete each week. */
+export function calendarMonthCells(isoMonth, { padToWeeks = false } = {}) {
+  const [year, month] = isoMonth.split("-").map(Number);
+  const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cellCount = padToWeeks ? Math.ceil((offset + daysInMonth) / 7) * 7 : offset + daysInMonth;
+
+  return Array.from({ length: cellCount }, (_, index) => {
+    const day = index - offset + 1;
+    if (day < 1 || day > daysInMonth) return { key: `blank-${index}`, date: null, day: null };
+    const date = `${isoMonth}-${padMonthPart(day)}`;
+    return { key: date, date, day };
+  });
+}
+
 const DAY = 86_400_000;
 const toUtc = (iso) => Date.parse(`${iso}T00:00:00Z`);
 export const daysBetween = (fromIso, toIso) => Math.round((toUtc(toIso) - toUtc(fromIso)) / DAY);

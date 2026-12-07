@@ -1,8 +1,8 @@
 <script setup>
-import { computed, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import SignInPrompt from "../components/SignInPrompt.vue";
 import { useAuth } from "../auth.js";
-import { todaySeoul } from "../dates.js";
+import { calendarMonthCells, formatMonthLabel, shiftIsoMonth, todaySeoul } from "../dates.js";
 import { useReviews } from "../reviews.js";
 
 const props = defineProps({
@@ -25,9 +25,56 @@ const galleryName = computed(() => {
 
 const photos = ref([]); // { file, preview }
 const visitedOn = ref(todaySeoul());
+const visitedOnDisplay = computed(() => {
+  const [year, month, day] = visitedOn.value.split("-");
+  return `${year}. ${month}. ${day}.`;
+});
 const body = ref("");
 const busy = ref(false);
 const message = ref(null);
+const datePicker = ref(null);
+const calendarOpen = ref(false);
+const calendarAbove = ref(false);
+const calendarMonth = ref(visitedOn.value.slice(0, 7));
+const today = todaySeoul();
+const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const calendarTitle = computed(() => formatMonthLabel(calendarMonth.value, "en-US"));
+
+const calendarDays = computed(() => {
+  return calendarMonthCells(calendarMonth.value, { padToWeeks: true }).map((cell) => ({
+    ...cell,
+    disabled: !cell.date || cell.date > today,
+  }));
+});
+
+async function toggleCalendar() {
+  if (calendarOpen.value) {
+    calendarOpen.value = false;
+    return;
+  }
+  calendarMonth.value = visitedOn.value.slice(0, 7);
+  calendarOpen.value = true;
+  await nextTick();
+  const field = datePicker.value.getBoundingClientRect();
+  const panel = datePicker.value.querySelector(".calendar").getBoundingClientRect();
+  calendarAbove.value =
+    window.innerHeight - field.bottom < panel.height + 8 && field.top >= panel.height + 8;
+}
+
+function changeMonth(offset) {
+  calendarMonth.value = shiftIsoMonth(calendarMonth.value, offset);
+}
+
+function chooseDate(date) {
+  if (!date || date > today) return;
+  visitedOn.value = date;
+  calendarOpen.value = false;
+}
+
+function closeCalendarOnOutsidePointer(event) {
+  if (!datePicker.value?.contains(event.target)) calendarOpen.value = false;
+}
 
 function addPhotos(event) {
   const room = MAX_PHOTOS - photos.value.length;
@@ -42,6 +89,8 @@ function removePhoto(index) {
 }
 
 onUnmounted(() => photos.value.forEach((p) => URL.revokeObjectURL(p.preview)));
+onMounted(() => document.addEventListener("pointerdown", closeCalendarOnOutsidePointer));
+onUnmounted(() => document.removeEventListener("pointerdown", closeCalendarOnOutsidePointer));
 
 async function submit() {
   if (!photos.value.length) {
@@ -107,10 +156,72 @@ async function submit() {
         </div>
       </fieldset>
 
-      <label class="field">
-        <span class="field__label label">Visited on</span>
-        <input v-model="visitedOn" class="input" type="date" required :max="todaySeoul()" />
-      </label>
+      <div class="field">
+        <span id="visited-on-label" class="field__label label">Visited on</span>
+        <div ref="datePicker" class="date-picker" @keydown.esc.stop="calendarOpen = false">
+          <button
+            id="visited-on-value"
+            class="date-trigger"
+            type="button"
+            aria-labelledby="visited-on-label visited-on-value"
+            aria-controls="visited-on-calendar"
+            :aria-expanded="calendarOpen"
+            @click="toggleCalendar"
+          >
+            <time :datetime="visitedOn">{{ visitedOnDisplay }}</time>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="16" rx="1" />
+              <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 17h2M12 17h2" />
+            </svg>
+          </button>
+          <div
+            v-if="calendarOpen"
+            id="visited-on-calendar"
+            class="calendar"
+            :class="{ 'is-above': calendarAbove }"
+            role="group"
+            aria-label="Choose visit date"
+          >
+            <div class="calendar__header">
+              <button
+                class="calendar__nav"
+                type="button"
+                aria-label="Previous month"
+                @click="changeMonth(-1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+              </button>
+              <h3 class="calendar__title" aria-live="polite">{{ calendarTitle }}</h3>
+              <button
+                class="calendar__nav"
+                type="button"
+                aria-label="Next month"
+                :disabled="calendarMonth >= today.slice(0, 7)"
+                @click="changeMonth(1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+              </button>
+            </div>
+            <div class="calendar__grid" role="grid" aria-label="Calendar dates">
+              <span v-for="day in weekDays" :key="day" class="calendar__weekday" role="columnheader">{{ day }}</span>
+              <span v-for="day in calendarDays" :key="day.key" class="calendar__cell">
+                <button
+                  v-if="day.date"
+                  class="calendar__day"
+                  :class="{ 'is-selected': day.date === visitedOn, 'is-today': day.date === today }"
+                  type="button"
+                  :disabled="day.disabled"
+                  :aria-label="`${day.day} ${calendarTitle}`"
+                  :aria-pressed="day.date === visitedOn"
+                  @click="chooseDate(day.date)"
+                >
+                  {{ day.day }}
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <label class="field">
         <span class="field__label label">Your review</span>
@@ -278,6 +389,138 @@ async function submit() {
 }
 .input:focus {
   border-bottom-color: var(--color-text);
+}
+.date-picker {
+  position: relative;
+}
+.date-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+  text-align: left;
+  transition: border-color var(--duration) var(--ease);
+}
+.date-trigger:hover,
+.date-trigger[aria-expanded="true"] {
+  border-bottom-color: var(--color-text);
+}
+.date-trigger svg {
+  width: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.calendar {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(100%, 360px);
+  padding: 14px;
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  box-shadow: 0 8px 24px rgb(42 33 28 / 0.16);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+.calendar.is-above {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.calendar__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: var(--weight-medium);
+}
+.calendar__nav {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+}
+.calendar__nav:disabled {
+  color: var(--color-text-subtle);
+  opacity: 0.45;
+  cursor: default;
+}
+.calendar__nav svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.calendar__weekday,
+.calendar__cell {
+  display: grid;
+  min-width: 0;
+  aspect-ratio: 1;
+  place-items: center;
+}
+.calendar__weekday {
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.calendar__day {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+.calendar__day:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+.calendar__day.is-today:not(.is-selected) {
+  border-color: var(--color-brass);
+}
+.calendar__day.is-selected {
+  border-color: var(--color-accent-fill);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+.calendar__day:disabled {
+  color: var(--color-text-subtle);
+  opacity: 0.4;
+  cursor: default;
 }
 .textarea {
   resize: vertical;

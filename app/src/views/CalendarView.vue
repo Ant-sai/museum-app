@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { formatCardRange, todaySeoul } from "../dates.js";
+import { calendarMonthCells, formatCardRange, formatMonthLabel, shiftIsoMonth, todaySeoul } from "../dates.js";
 
 const props = defineProps({
   data: { type: Object, default: null },
@@ -9,22 +9,15 @@ const props = defineProps({
 defineEmits(["retry"]);
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
-const pad = (n) => String(n).padStart(2, "0");
-const isoOf = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
-
 const today = todaySeoul();
 const selected = ref(today);
-const month = ref({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) });
+const month = ref(today.slice(0, 7));
 
 function shiftMonth(delta) {
-  const d = new Date(Date.UTC(month.value.year, month.value.month - 1 + delta, 1));
-  month.value = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
+  month.value = shiftIsoMonth(month.value, delta);
 }
 
-const monthLabel = computed(() =>
-  new Date(Date.UTC(month.value.year, month.value.month - 1, 1))
-    .toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }),
-);
+const monthLabel = computed(() => formatMonthLabel(month.value, "en-GB"));
 
 const exhibitions = computed(() => (props.data?.exhibitions ?? []).filter((e) => e.startDate && e.endDate));
 const galleryNames = computed(() =>
@@ -43,16 +36,9 @@ const events = computed(() => {
 
 // Leading blanks for the weekday offset, then one cell per day of the month.
 const cells = computed(() => {
-  const { year, month: m } = month.value;
-  const offset = new Date(Date.UTC(year, m - 1, 1)).getUTCDay();
-  const length = new Date(Date.UTC(year, m, 0)).getUTCDate();
-  return [
-    ...Array.from({ length: offset }, (_, i) => ({ key: `blank-${i}` })),
-    ...Array.from({ length }, (_, i) => {
-      const iso = isoOf(year, m, i + 1);
-      return { key: iso, iso, day: i + 1, ...events.value[iso] };
-    }),
-  ];
+  return calendarMonthCells(month.value).map((cell) =>
+    cell.date ? { ...cell, iso: cell.date, ...events.value[cell.date] } : cell,
+  );
 });
 
 const selectedLabel = computed(() =>
@@ -80,7 +66,7 @@ function select(iso) {
 }
 function goToday() {
   selected.value = today;
-  month.value = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) };
+  month.value = today.slice(0, 7);
 }
 </script>
 
