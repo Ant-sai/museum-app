@@ -92,18 +92,6 @@ const updatedAt = computed(() =>
         <input v-model="query" type="search" placeholder="Search exhibitions or galleries" autofocus />
       </label>
 
-      <p v-if="tab === 'upcoming'" class="eyebrow label">The next chapter</p>
-      <h2 class="intro__title caps" :class="{ 'intro__title--current': tab === 'current' }">
-        {{ tab === "current" ? "What moments will I encounter today?" : "Soon, a new scene unfolds." }}
-      </h2>
-      <p class="intro__copy">
-        {{
-          tab === "current"
-            ? "Discover an exhibition that stays with you long after."
-            : "Save upcoming exhibitions and check their start dates."
-        }}
-      </p>
-
       <nav class="tabs" role="tablist" aria-label="Exhibition status">
         <button
           v-for="t in TABS"
@@ -146,6 +134,9 @@ const updatedAt = computed(() =>
     </header>
 
     <main class="list" aria-live="polite">
+      <p v-if="data && !error" class="results-count label">
+        {{ sorted.length }} {{ sorted.length === 1 ? "exhibition" : "exhibitions" }}
+      </p>
       <div v-if="error" class="state">
         <p>{{ error }}</p>
         <button class="btn" type="button" @click="$emit('retry')">Try again</button>
@@ -169,7 +160,7 @@ const updatedAt = computed(() =>
   margin: 0 auto;
 }
 .header {
-  padding: calc(env(safe-area-inset-top) + 32px) 24px 0;
+  padding: calc(env(safe-area-inset-top) + 24px) 24px 0;
 }
 .header__brand-row {
   display: flex;
@@ -216,29 +207,10 @@ const updatedAt = computed(() =>
 .search-field input::placeholder {
   color: var(--color-text-subtle);
 }
-.eyebrow {
-  margin: 56px 0 12px;
-  text-transform: uppercase;
-}
-.intro__title {
-  max-width: 470px;
-  margin: 0;
-  font-size: clamp(20px, 5.4vw, 26px);
-  line-height: 1.4;
-  letter-spacing: 0.12em;
-}
-.intro__title--current {
-  margin-top: 56px;
-}
-.intro__copy {
-  max-width: 420px;
-  margin: 16px 0 48px;
-  color: var(--color-text-muted);
-  font-size: 15px;
-}
 .tabs {
   display: flex;
   gap: 28px;
+  margin-top: 16px;
   border-bottom: var(--rule);
 }
 .tabs__tab {
@@ -266,7 +238,7 @@ const updatedAt = computed(() =>
 .chips {
   display: flex;
   gap: 8px;
-  margin: 20px -24px 0;
+  margin: 16px -24px 0;
   padding: 0 24px 2px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -304,7 +276,18 @@ const updatedAt = computed(() =>
 }
 .list {
   display: grid;
-  padding: 16px 24px 40px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+  padding: 0 24px 40px;
+}
+.results-count,
+.state,
+.updated {
+  grid-column: 1 / -1;
+}
+.results-count {
+  margin: 16px 0 0;
+  color: var(--color-text-subtle);
 }
 .state {
   margin: 56px 0;
@@ -328,6 +311,8 @@ const updatedAt = computed(() =>
     padding-left: 32px;
   }
   .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 16px;
     padding-right: 32px;
     padding-left: 32px;
   }
