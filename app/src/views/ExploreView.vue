@@ -26,6 +26,11 @@ const galleryNames = computed(() =>
   Object.fromEntries((props.data?.galleries ?? []).map((g) => [g.id, g.name])),
 );
 
+// Alphabetical, so a gallery is easy to find in the dropdown as the list grows.
+const sortedGalleries = computed(() =>
+  [...(props.data?.galleries ?? [])].sort((a, b) => a.name.localeCompare(b.name)),
+);
+
 const matchesGallery = (e) => {
   if (gallery.value === SAVED) return isSaved(e.url);
   return !gallery.value || e.gallery === gallery.value;
@@ -92,44 +97,27 @@ const updatedAt = computed(() =>
         <input v-model="query" type="search" placeholder="Search exhibitions or galleries" autofocus />
       </label>
 
-      <nav class="tabs" role="tablist" aria-label="Exhibition status">
-        <button
-          v-for="t in TABS"
-          :key="t.id"
-          class="tabs__tab caps"
-          :class="{ 'is-active': tab === t.id }"
-          role="tab"
-          :aria-selected="tab === t.id"
-          @click="tab = t.id"
-        >
-          {{ t.label }}
-        </button>
-      </nav>
-      <div v-if="data" class="chips" aria-label="Filter by gallery">
-        <button class="chip" :class="{ 'is-active': !gallery }" :aria-pressed="!gallery" @click="gallery = null">
-          All galleries
-        </button>
-        <button
-          class="chip"
-          :class="{ 'is-active': gallery === SAVED }"
-          :aria-pressed="gallery === SAVED"
-          @click="gallery = gallery === SAVED ? null : SAVED"
-        >
-          <svg class="chip__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 3.75h12a1 1 0 0 1 1 1v16l-7-4.5-7 4.5v-16a1 1 0 0 1 1-1z" />
-          </svg>
-          Saved
-        </button>
-        <button
-          v-for="g in data.galleries"
-          :key="g.id"
-          class="chip"
-          :class="{ 'is-active': gallery === g.id }"
-          :aria-pressed="gallery === g.id"
-          @click="gallery = gallery === g.id ? null : g.id"
-        >
-          {{ g.name }}
-        </button>
+      <div class="filters">
+        <label class="filter">
+          <span class="filter__label label">Status</span>
+          <span class="filter__control">
+            <select v-model="tab">
+              <option v-for="t in TABS" :key="t.id" :value="t.id">{{ t.label }}</option>
+            </select>
+            <svg class="filter__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </span>
+        </label>
+        <label class="filter">
+          <span class="filter__label label">Gallery</span>
+          <span class="filter__control">
+            <select v-model="gallery" :disabled="!data">
+              <option :value="null">All galleries</option>
+              <option :value="SAVED">Saved</option>
+              <option v-for="g in sortedGalleries" :key="g.id" :value="g.id">{{ g.name }}</option>
+            </select>
+            <svg class="filter__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </span>
+        </label>
       </div>
     </header>
 
@@ -207,72 +195,59 @@ const updatedAt = computed(() =>
 .search-field input::placeholder {
   color: var(--color-text-subtle);
 }
-.tabs {
-  display: flex;
-  gap: 28px;
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
   margin-top: 16px;
-  border-bottom: var(--rule);
 }
-.tabs__tab {
-  position: relative;
-  padding: 12px 0 14px;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-subtle);
-  font-size: 11px;
-  text-align: left;
-  transition: color var(--duration) var(--ease);
-}
-.tabs__tab.is-active {
-  color: var(--color-text);
-}
-.tabs__tab.is-active::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 1px;
-  background: var(--color-brass);
-  content: "";
-}
-.chips {
-  display: flex;
-  gap: 8px;
-  margin: 16px -24px 0;
-  padding: 0 24px 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.chips::-webkit-scrollbar {
-  display: none;
-}
-.chip {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
+.filter {
+  display: grid;
   gap: 6px;
-  padding: 7px 10px;
+}
+.filter__label {
+  color: var(--color-text-subtle);
+}
+.filter__control {
+  position: relative;
+  display: block;
+}
+.filter select {
+  width: 100%;
+  padding: 10px 32px 10px 12px;
   border: var(--rule);
   border-radius: var(--radius);
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--color-text);
+  font: inherit;
   font-size: 11px;
   font-weight: var(--weight-medium);
   line-height: 1.2;
+  text-overflow: ellipsis;
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
-  transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+  appearance: none;
+  transition: border-color var(--duration) var(--ease);
 }
-.chip__icon {
-  width: 11px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-.chip.is-active {
+.filter select:hover,
+.filter select:focus-visible {
   border-color: var(--color-text);
+}
+.filter select option {
+  background: var(--color-bg);
   color: var(--color-text);
+  text-transform: none;
+}
+.filter__chevron {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 14px;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.6;
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 .list {
   display: grid;
@@ -301,12 +276,6 @@ const updatedAt = computed(() =>
 }
 @media (min-width: 700px) {
   .header {
-    padding-right: 32px;
-    padding-left: 32px;
-  }
-  .chips {
-    margin-right: -32px;
-    margin-left: -32px;
     padding-right: 32px;
     padding-left: 32px;
   }
