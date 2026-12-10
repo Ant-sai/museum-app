@@ -23,6 +23,10 @@ app/               Vue 3 + Vite PWA
 | Gallery Hyundai | JSON API (`POST /exhibition/onview/data`) |
 | Whanki Museum | WordPress REST API + detail pages for dates |
 | PKM Gallery | HTML (no API) |
+| MMCA | JSON endpoint behind the list pages (`/exhibitions/AjaxExhibitionList.do`), Seoul-area venues only |
+| Parkseobo Museum | HTML of the hand-edited `/exhibition` page (no API); status derived from dates |
+| Museum Hanmi | HTML of the WordPress list `/exhibition/?date=current\|before` (the REST API has no dates), KO + EN |
+| Pace Gallery | HTML of `/exhibitions/status/on-view-upcoming/` (all locations), Seoul only |
 
 To add a gallery: create `scrapers/<id>.mjs` exporting `scrape()` that returns
 `{ status, name, nameKo?, startDate, endDate, locations, image?, url }[]`, then register it in `scrapers/build.mjs`.

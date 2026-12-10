@@ -54,6 +54,10 @@ function parseDates(raw) {
   return { startDate: iso(startYear, m1, d1), endDate: iso(y2, m2, d2) };
 }
 
+// "Stems and Nodes" → "stems-and-nodes" (Hangul kept, percent-encoded)
+const slug = (s = "") =>
+  encodeURIComponent(s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, ""));
+
 // [{areaTitle:"Seoul", areaItems:"K1"}, …] → ["Seoul K1", …]
 const toLocations = (areas) => areas.map((a) => [a.areaTitle, a.areaItems].filter(Boolean).join(" "));
 
@@ -61,14 +65,16 @@ export async function scrape() {
   const exhibitions = [];
   for (const route of ROUTES) {
     for (const item of await getAll(route)) {
+      const title = splitTitle(item.exhibition);
       exhibitions.push({
         status: route,
-        ...splitTitle(item.exhibition),
+        ...title,
         ...parseDates(item.date),
         locations: toLocations(item.areas),
         image: item.image ? new URL(item.image, SITE).toString() : undefined,
-        // Some exhibitions have no detail page (url = "javascript:void(0);").
-        url: item.url.startsWith("/") ? SITE + item.url : `${SITE}/exhibitions`,
+        // Some exhibitions have no detail page (url = "javascript:void(0);"): link to the list, with
+        // the title as fragment, since saved exhibitions and reviews are keyed on url.
+        url: item.url.startsWith("/") ? SITE + item.url : `${SITE}/exhibitions#${slug(title.name)}`,
       });
     }
   }

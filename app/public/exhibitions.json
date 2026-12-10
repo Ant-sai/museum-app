@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T12:36:16.847Z",
+  "generatedAt": "2026-12-10T02:11:15.242Z",
   "galleries": [
     {
       "id": "kukje",
@@ -20,9 +20,107 @@
       "id": "pkm",
       "name": "PKM Gallery",
       "url": "https://www.pkmgallery.com"
+    },
+    {
+      "id": "mmca",
+      "name": "MMCA",
+      "url": "https://www.mmca.go.kr"
+    },
+    {
+      "id": "parkseobo",
+      "name": "Parkseobo Museum",
+      "url": "https://parkseobomuseum.org"
+    },
+    {
+      "id": "hanmi",
+      "name": "Museum Hanmi",
+      "url": "https://museumhanmi.or.kr"
+    },
+    {
+      "id": "pace",
+      "name": "Pace Gallery",
+      "url": "https://www.pacegallery.com/galleries/seoul/"
     }
   ],
   "exhibitions": [
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "Highlights of MMCA Global Art Collection",
+      "nameKo": "MMCA 해외 명작: 수련과 샹들리에",
+      "startDate": "2025-10-02",
+      "endDate": "2027-01-03",
+      "locations": [
+        "MMCA Gwacheon"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2025/09/2025090812573719218719.gif",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202503190001921"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "The Days We Still Tried",
+      "nameKo": "그래도 해보던 날들",
+      "startDate": "2026-04-17",
+      "endDate": "2027-02-28",
+      "locations": [
+        "MMCA Seoul"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/08/2026082003162820514367.gif",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202603300002071"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "MMCA Collection: Korean Modern and Contemporary Art I",
+      "nameKo": "MMCA 과천 상설전 «한국근현대미술 I»",
+      "startDate": "2026-04-22",
+      "endDate": "2027-06-27",
+      "locations": [
+        "MMCA Gwacheon"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/04/2026042010574749911956.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202501220001906"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "MMCA Collection: Korean Modern and Contemporary Art II",
+      "nameKo": "MMCA 과천 상설전 «한국근현대미술 II»",
+      "startDate": "2026-04-22",
+      "endDate": "2027-06-27",
+      "locations": [
+        "MMCA Gwacheon"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/04/2026042011154205416364.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202501070001898"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "Feel the Art, Play with the Senses",
+      "nameKo": "오~감각미술관",
+      "startDate": "2026-04-30",
+      "endDate": "2027-02-21",
+      "locations": [
+        "MMCA Children's Museum"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/03/2026032504372371617296.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202603250002069"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "MMCA Gwacheon 40th Anniversary: Imaginations in Light",
+      "nameKo": "과천관 40주년 프로젝트: 빛의 상상들",
+      "startDate": "2026-07-10",
+      "endDate": "2027-10-31",
+      "locations": [
+        "MMCA Gwacheon"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/07/2026070309420859911141.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202602250002058"
+    },
     {
       "gallery": "whanki",
       "status": "current",
@@ -46,6 +144,55 @@
       ],
       "image": "https://whankimuseum.org/wp-content/uploads/2026/07/KakaoTalk_20260723_204646979-960x1024.jpg",
       "url": "https://whankimuseum.org/en/exhibitions/%ed%99%98%ea%b8%b0%eb%af%b8%ec%88%a0%ea%b4%80-%ed%95%98%ec%9d%b4%eb%9d%bc%ec%9d%b4%ed%8a%b8-ii/"
+    },
+    {
+      "gallery": "parkseobo",
+      "status": "current",
+      "name": "Park Seo-Bo and Huong Dodinh: Emptiness Fullness",
+      "nameKo": "박서보와 흐엉 도딘 : 비움 그 충만",
+      "startDate": "2026-08-21",
+      "endDate": "2027-01-03",
+      "locations": [],
+      "image": "https://cdn.imweb.me/thumbnail/20260726/79a1a14973863.png",
+      "url": "https://parkseobomuseum.org/exhibition#2026-08-21"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "Do Ho Suh",
+      "nameKo": "서도호",
+      "startDate": "2026-08-27",
+      "endDate": "2027-02-09",
+      "locations": [
+        "MMCA Seoul"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/08/202608060132243861364.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202601200002042"
+    },
+    {
+      "gallery": "hanmi",
+      "status": "current",
+      "name": "Inaugural Exhibition of of the Museum Hanmi Gimpo Jerry Uelsmann Memorial Hall",
+      "nameKo": "뮤지엄한미 김포 제리 율스만 기념관 개관전",
+      "startDate": "2026-09-11",
+      "endDate": "2027-06-26",
+      "locations": [
+        "Gimpo"
+      ],
+      "image": "https://museumhanmi.or.kr/wp-content/uploads/2026/08/%EA%B9%80%ED%8F%AC_%EC%A0%9C%EB%A6%AC%EC%9C%A8%EC%8A%A4%EB%A7%8C-%EA%B0%9C%EA%B4%80%EC%A0%84%ED%8F%AC%EC%8A%A4%ED%84%B0_%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80_1-724x1024.png",
+      "url": "https://museumhanmi.or.kr/post_exhibition/%eb%ae%a4%ec%a7%80%ec%97%84%ed%95%9c%eb%af%b8-%ea%b9%80%ed%8f%ac-%ec%a0%9c%eb%a6%ac-%ec%9c%a8%ec%8a%a4%eb%a7%8c-%ea%b8%b0%eb%85%90%ea%b4%80-%ea%b0%9c%ea%b4%80/"
+    },
+    {
+      "gallery": "hanmi",
+      "status": "current",
+      "name": "Roger Ballen. The Works: Drawing meets Photography",
+      "startDate": "2026-10-16",
+      "endDate": "2027-02-21",
+      "locations": [
+        "Samcheong"
+      ],
+      "image": "https://museumhanmi.or.kr/wp-content/uploads/2026/10/roger-poster_homepage-724x1024.png",
+      "url": "https://museumhanmi.or.kr/post_exhibition/%e3%80%8aroger-ballen-the-works-drawing-meets-photography%e3%80%8b/"
     },
     {
       "gallery": "hyundai",
@@ -72,6 +219,42 @@
       "url": "https://www.galleryhyundai.com/exhibition/view/17"
     },
     {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "Do Ho Suh: On Site",
+      "nameKo": "서도호의 현장들",
+      "startDate": "2026-11-11",
+      "endDate": "2027-01-10",
+      "locations": [
+        "MMCA Seoul"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/10/2026102705184848813827.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202610270002109"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "Georgia O’Keeffe and American Modernism",
+      "nameKo": "조지아 오키프와 미국 모더니즘",
+      "startDate": "2026-11-12",
+      "endDate": "2027-03-21",
+      "locations": [
+        "MMCA Gwacheon"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/10/2026100704130502919217.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202609220002095"
+    },
+    {
+      "gallery": "pace",
+      "status": "current",
+      "name": "Pam Evelyn: The Wild Asphalt",
+      "startDate": "2026-11-12",
+      "endDate": "2027-01-09",
+      "locations": [],
+      "image": "https://www.pacegallery.com/media/images/131085_Wild_Asphalt_2026_1.width-2000.webp",
+      "url": "https://www.pacegallery.com/exhibitions/pam-evelyn-the-wild-asphalt/"
+    },
+    {
       "gallery": "kukje",
       "status": "current",
       "name": "BLANK",
@@ -96,6 +279,58 @@
       ],
       "image": "https://www.kukjegallery.com/upload/exhibitions/087a9133de676ea4a9bb8a4a798b0cea_thumb_1600x484.jpg",
       "url": "https://www.kukjegallery.com/exhibitions/view?seq=299"
+    },
+    {
+      "gallery": "hanmi",
+      "status": "current",
+      "name": "Kim Taedong Solo Exhibition Morphing",
+      "nameKo": "김태동 개인전 《Morphing》",
+      "startDate": "2026-11-20",
+      "endDate": "2027-02-14",
+      "locations": [
+        "Samcheong Annex"
+      ],
+      "image": "https://museumhanmi.or.kr/wp-content/uploads/2026/11/%EB%AA%A8%ED%95%91_%EA%B9%80%ED%83%9C%EB%8F%99%ED%8F%AC%EC%8A%A4%ED%84%B0_A3LR-724x1024.jpg",
+      "url": "https://museumhanmi.or.kr/post_exhibition/%ea%b9%80%ed%83%9c%eb%8f%99-%ea%b0%9c%ec%9d%b8%ec%a0%84-%e3%80%8amorphing%e3%80%8b/"
+    },
+    {
+      "gallery": "mmca",
+      "status": "current",
+      "name": "Ways of Reading",
+      "nameKo": "읽기의 기술",
+      "startDate": "2026-11-27",
+      "endDate": "2027-04-11",
+      "locations": [
+        "MMCA Seoul"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/11/2026110602035044512839.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202601160002038"
+    },
+    {
+      "gallery": "mmca",
+      "status": "upcoming",
+      "name": "Étrangers à Paris: Korean Artists in France 1950s-1970s",
+      "nameKo": "파리(巴里)의 이방인",
+      "startDate": "2026-12-17",
+      "endDate": "2027-05-09",
+      "locations": [
+        "MMCA Deoksugung"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/11/2026113009584371715624.gif",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202601120002032"
+    },
+    {
+      "gallery": "mmca",
+      "status": "upcoming",
+      "name": "Park Suk Won",
+      "nameKo": "박석원",
+      "startDate": "2027-02-18",
+      "endDate": "2027-06-27",
+      "locations": [
+        "MMCA Gwacheon"
+      ],
+      "image": "https://www.mmca.go.kr/upload/exhibition/2026/09/2026092805522639913875.png",
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202609280002097"
     }
   ]
 }
