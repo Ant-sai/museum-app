@@ -18,7 +18,13 @@ async function signPhotos(rows) {
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(paths, SIGNED_URL_TTL);
   if (error) throw error;
   const urls = Object.fromEntries(data.map((d) => [d.path, d.signedUrl]));
-  return rows.map((r) => ({ ...r, photoUrls: r.photos.map((p) => urls[p]).filter(Boolean) }));
+  // Keep each caption with its photo, even if a photo couldn't be signed.
+  return rows.map((r) => {
+    const items = r.photos
+      .map((p, i) => ({ url: urls[p], caption: r.captions?.[i] ?? "" }))
+      .filter((item) => item.url);
+    return { ...r, photoUrls: items.map((item) => item.url), photoItems: items };
+  });
 }
 
 async function load() {
@@ -68,11 +74,13 @@ function resize(file) {
   });
 }
 
-async function createReview({ exhibition, galleryName, visitedOn, body, files }) {
+// photos: [{ file, caption }] in display order.
+async function createReview({ exhibition, galleryName, visitedOn, body, photos }) {
   const uid = user.value.id;
+  const captions = photos.map((p) => (p.caption ?? "").trim());
   const paths = [];
   try {
-    for (const file of files) {
+    for (const { file } of photos) {
       const path = `${uid}/${crypto.randomUUID()}.jpg`;
       const { error } = await supabase.storage.from(BUCKET).upload(path, await resize(file), { contentType: "image/jpeg" });
       if (error) throw error;
@@ -87,6 +95,9 @@ async function createReview({ exhibition, galleryName, visitedOn, body, files })
         visited_on: visitedOn,
         body,
         photos: paths,
+        // Only sent when used, so reviews without captions still work on a database
+        // that hasn't run the captions migration yet.
+        ...(captions.some(Boolean) && { captions }),
       })
       .select()
       .single();

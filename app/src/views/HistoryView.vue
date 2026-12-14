@@ -84,21 +84,19 @@ async function remove(review) {
       <a class="btn" href="#history">See all reviews</a>
     </div>
 
+    <!-- Laid out like a blog post: title, then each photo with its caption, then the text. -->
     <article v-else class="detail">
-      <div class="detail__photos">
-        <img
-          v-for="(src, i) in selected.photoUrls"
-          :key="src"
-          :src="src"
-          :alt="`${selected.exhibition_name}, photo ${i + 1} of ${selected.photoUrls.length}`"
-          decoding="async"
-        />
-      </div>
-      <p v-if="selected.photoUrls.length > 1" class="detail__swipe label">
-        {{ selected.photoUrls.length }} photos · swipe
-      </p>
       <p class="review__meta label">{{ selected.gallery_name }} · {{ formatDay(selected.visited_on) }}</p>
       <h2 class="detail__name">{{ selected.exhibition_name }}</h2>
+      <figure v-for="(item, i) in selected.photoItems" :key="item.url" class="detail__photo">
+        <img
+          :src="item.url"
+          :alt="item.caption || `${selected.exhibition_name}, photo ${i + 1} of ${selected.photoItems.length}`"
+          decoding="async"
+          :loading="i ? 'lazy' : 'eager'"
+        />
+        <figcaption v-if="item.caption">{{ item.caption }}</figcaption>
+      </figure>
       <p v-if="selected.body" class="detail__body">{{ selected.body }}</p>
       <div class="detail__actions">
         <a class="btn" :href="selected.exhibition_url" target="_blank" rel="noopener">View exhibition</a>
@@ -392,41 +390,39 @@ ul {
 .detail {
   margin-top: 16px;
 }
-/* Swipe through the photos when there are several. */
-.detail__photos {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  scrollbar-width: none;
-}
-.detail__photos::-webkit-scrollbar {
-  display: none;
-}
-.detail__photos img {
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  scroll-snap-align: start;
-}
-.detail__swipe {
-  margin: 8px 0 0;
-  font-size: 11px;
-}
 .detail .review__meta {
-  margin-top: 24px;
+  margin-top: 8px;
 }
 .detail__name {
   margin: 8px 0 0;
+  padding-bottom: 24px;
+  border-bottom: var(--rule);
   font-size: 22px;
   font-weight: var(--weight-medium);
   line-height: 1.3;
 }
+/* Photos one under the other at their own proportions, caption centred below. */
+.detail__photo {
+  margin: 28px 0 0;
+}
+.detail__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.detail__photo figcaption {
+  margin-top: 10px;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .detail__body {
-  margin: 20px 0 0;
+  margin: 32px 0 0;
   font-size: 16px;
   line-height: 1.6;
   white-space: pre-line;
@@ -445,10 +441,5 @@ ul {
 .detail__actions .btn {
   height: 44px;
   text-decoration: none;
-}
-@media (min-width: 700px) {
-  .detail__photos {
-    aspect-ratio: 4 / 3;
-  }
 }
 </style>

@@ -16,6 +16,10 @@ create table if not exists public.reviews (
 
 create index if not exists reviews_user_visited on public.reviews (user_id, visited_on desc);
 
+-- Newer Supabase projects don't grant API roles access to new tables: signed-in users
+-- need it explicitly (the policies below still limit them to their own rows).
+grant select, insert, update, delete on public.reviews to authenticated;
+
 alter table public.reviews enable row level security;
 
 create policy "Read own reviews" on public.reviews
@@ -42,3 +46,9 @@ create policy "Upload own review photos" on storage.objects
 create policy "Delete own review photos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'review-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Photo captions (added after the first version): captions[i] describes photos[i], '' when empty.
+-- Safe to run again on a database that already has the column.
+alter table public.reviews add column if not exists captions text[] not null default '{}';
+alter table public.reviews drop constraint if exists reviews_captions_max;
+alter table public.reviews add constraint reviews_captions_max check (cardinality(captions) <= 6);

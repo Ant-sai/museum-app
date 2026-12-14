@@ -13,6 +13,7 @@ const props = defineProps({
 defineEmits(["retry"]);
 
 const MAX_PHOTOS = 6;
+const MAX_CAPTION = 200;
 
 const { user, ready } = useAuth();
 const { createReview } = useReviews();
@@ -23,7 +24,7 @@ const galleryName = computed(() => {
   return props.data?.galleries.find((g) => g.id === id)?.name ?? id ?? "";
 });
 
-const photos = ref([]); // { file, preview }
+const photos = ref([]); // { file, preview, caption }, in display order
 const visitedOn = ref(todaySeoul());
 const visitedOnDisplay = computed(() => {
   const [year, month, day] = visitedOn.value.split("-");
@@ -79,13 +80,19 @@ function closeCalendarOnOutsidePointer(event) {
 function addPhotos(event) {
   const room = MAX_PHOTOS - photos.value.length;
   const files = [...event.target.files].filter((f) => f.type.startsWith("image/")).slice(0, room);
-  photos.value.push(...files.map((file) => ({ file, preview: URL.createObjectURL(file) })));
+  photos.value.push(...files.map((file) => ({ file, preview: URL.createObjectURL(file), caption: "" })));
   event.target.value = ""; // lets the same photo be picked again after removing it
 }
 
 function removePhoto(index) {
   URL.revokeObjectURL(photos.value[index].preview);
   photos.value.splice(index, 1);
+}
+
+// Photos (and their captions) are shown in this order in the review.
+function movePhoto(index, offset) {
+  const [photo] = photos.value.splice(index, 1);
+  photos.value.splice(index + offset, 0, photo);
 }
 
 onUnmounted(() => photos.value.forEach((p) => URL.revokeObjectURL(p.preview)));
@@ -105,7 +112,7 @@ async function submit() {
       galleryName: galleryName.value,
       visitedOn: visitedOn.value,
       body: body.value.trim(),
-      files: photos.value.map((p) => p.file),
+      photos: photos.value.map(({ file, caption }) => ({ file, caption })),
     });
     location.hash = "history";
   } catch (err) {
@@ -138,23 +145,6 @@ async function submit() {
         <p class="label subject__gallery">{{ galleryName }}</p>
         <h2 class="subject__name">{{ exhibition.name }}</h2>
       </div>
-
-      <fieldset class="field">
-        <legend class="field__label label">Photos <span class="field__hint">at least 1, up to {{ MAX_PHOTOS }}</span></legend>
-        <div class="photos">
-          <div v-for="(p, i) in photos" :key="p.preview" class="photo">
-            <img :src="p.preview" :alt="`Photo ${i + 1}`" />
-            <button class="photo__remove" type="button" :aria-label="`Remove photo ${i + 1}`" @click="removePhoto(i)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
-            </button>
-          </div>
-          <label v-if="photos.length < MAX_PHOTOS" class="photo photo--add">
-            <input class="sr-only" type="file" accept="image/*" multiple @change="addPhotos" />
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            <span class="label">Add photo</span>
-          </label>
-        </div>
-      </fieldset>
 
       <div class="field">
         <span id="visited-on-label" class="field__label label">Visited on</span>
@@ -222,6 +212,53 @@ async function submit() {
           </div>
         </div>
       </div>
+
+      <!-- Blog-style: each photo full width, its caption centred underneath. -->
+      <fieldset class="field">
+        <legend class="field__label label">Photos <span class="field__hint">at least 1, up to {{ MAX_PHOTOS }}</span></legend>
+        <figure v-for="(p, i) in photos" :key="p.preview" class="post-photo">
+          <div class="post-photo__frame">
+            <img :src="p.preview" :alt="`Photo ${i + 1}`" />
+            <div class="post-photo__tools">
+              <button type="button" :disabled="i === 0" :aria-label="`Move photo ${i + 1} up`" @click="movePhoto(i, -1)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+              </button>
+              <button
+                type="button"
+                :disabled="i === photos.length - 1"
+                :aria-label="`Move photo ${i + 1} down`"
+                @click="movePhoto(i, 1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <button type="button" :aria-label="`Remove photo ${i + 1}`" @click="removePhoto(i)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+              </button>
+            </div>
+          </div>
+          <figcaption>
+            <label class="sr-only" :for="`caption-${i}`">Caption for photo {{ i + 1 }}</label>
+            <input
+              :id="`caption-${i}`"
+              v-model="p.caption"
+              class="post-photo__caption"
+              type="text"
+              :maxlength="MAX_CAPTION"
+              placeholder="Add a caption"
+              enterkeyhint="done"
+              @keydown.enter.prevent="$event.target.blur()"
+            />
+          </figcaption>
+        </figure>
+        <label v-if="photos.length < MAX_PHOTOS" class="add-photos">
+          <input class="sr-only" type="file" accept="image/*" multiple @change="addPhotos" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="5.5" width="17" height="13" rx="1" /><circle cx="9" cy="10" r="1.6" />
+            <path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5" />
+          </svg>
+          <span class="label">{{ photos.length ? "Add more photos" : "Add photos" }} · {{ photos.length }}/{{ MAX_PHOTOS }}</span>
+        </label>
+      </fieldset>
 
       <label class="field">
         <span class="field__label label">Your review</span>
@@ -319,58 +356,93 @@ async function submit() {
   text-transform: none;
   letter-spacing: 0;
 }
-.photos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 8px;
+.post-photo {
+  margin: 8px 0 20px;
 }
-.photo {
+.post-photo__frame {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 1;
   border-radius: var(--radius);
   background: var(--color-surface);
 }
-.photo img {
+.post-photo__frame img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
 }
-.photo__remove {
+.post-photo__tools {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+}
+.post-photo__tools button {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border: 0;
-  border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-text);
 }
-.photo svg {
+.post-photo__tools button:disabled {
+  color: var(--color-text-subtle);
+  opacity: 0.5;
+}
+.post-photo__tools svg,
+.add-photos svg {
   width: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
+  stroke-linejoin: round;
 }
-.photo--add {
+/* The caption sits centred under its photo, like in a blog post. */
+.post-photo__caption {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS from zooming into the field */
+  text-align: center;
+  outline: none;
+  transition: border-color var(--duration) var(--ease);
+}
+.post-photo__caption::placeholder {
+  color: var(--color-text-subtle);
+}
+.post-photo__caption:hover,
+.post-photo__caption:focus {
+  border-bottom-color: var(--color-border);
+}
+.add-photos {
   display: grid;
+  min-height: 112px;
+  margin-top: 8px;
   place-content: center;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   border: 1px dashed var(--color-border);
-  background: transparent;
+  border-radius: var(--radius);
   color: var(--color-text-muted);
   cursor: pointer;
 }
-.photo--add svg {
-  width: 24px;
+.add-photos svg {
+  width: 26px;
 }
-.photo--add:focus-within {
+.add-photos:focus-within {
   outline: 1px solid var(--color-text);
   outline-offset: 2px;
 }
