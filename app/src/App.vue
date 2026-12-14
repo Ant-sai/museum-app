@@ -9,7 +9,7 @@ import ReviewView from "./views/ReviewView.vue";
 
 const VIEWS = { explore: ExploreView, calendar: CalendarView, history: HistoryView, account: AccountView, review: ReviewView };
 
-// The current view lives in the URL hash (#calendar, #review/<exhibition url>…)
+// The current view lives in the URL hash (#calendar, #review/<exhibition url>, #history/<review id>…)
 // so the back button and reloads work.
 function parseHash() {
   const [name, ...rest] = location.hash.slice(1).split("/");
@@ -25,7 +25,8 @@ onMounted(() => window.addEventListener("hashchange", onHashChange));
 onUnmounted(() => window.removeEventListener("hashchange", onHashChange));
 
 function navigate(id) {
-  if (id === view.value) window.scrollTo({ top: 0, behavior: "smooth" });
+  // Same tab: scroll to the top, or leave a sub-page (#history/<id>) for the tab's main page.
+  if (id === view.value && !route.value.param) window.scrollTo({ top: 0, behavior: "smooth" });
   else location.hash = id === "explore" ? "" : id;
 }
 
@@ -53,7 +54,7 @@ onMounted(load);
     <KeepAlive exclude="ReviewView">
       <component
         :is="VIEWS[view]"
-        v-bind="view === 'review' ? { exhibitionUrl: route.param } : {}"
+        v-bind="view === 'review' ? { exhibitionUrl: route.param } : view === 'history' ? { reviewId: route.param } : {}"
         :data="data"
         :error="error"
         @retry="load"

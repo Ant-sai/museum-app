@@ -1,11 +1,15 @@
 <script setup>
-import { nextTick, onActivated, ref, watch } from "vue";
+import { computed, onActivated, ref, watch } from "vue";
 import SignInPrompt from "../components/SignInPrompt.vue";
 import { useAuth } from "../auth.js";
 import { formatDay } from "../dates.js";
 import { useReviews } from "../reviews.js";
 
-defineProps({ data: Object, error: String });
+const props = defineProps({
+  data: Object,
+  error: String,
+  reviewId: { type: String, default: "" }, // set on #history/<id>: show that review in full
+});
 defineEmits(["retry"]);
 
 const MODES = [
@@ -22,17 +26,40 @@ watch(mode, (m) => localStorage.setItem(MODE_KEY, m));
 
 onActivated(refreshIfStale);
 
-// Tapping a photo in the grid opens that review in the detailed list.
-async function openReview(id) {
-  mode.value = "full";
-  await nextTick();
-  document.getElementById(`review-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+const selected = computed(() => props.reviewId && reviews.value.find((r) => String(r.id) === props.reviewId));
+
+// Opening a review changes the hash, which scrolls to the top: remember where the list was
+// and go back there when the review is closed.
+let listScroll = 0;
+let openedFromList = false;
+function openReview(id) {
+  listScroll = window.scrollY;
+  openedFromList = true;
+  location.hash = `history/${encodeURIComponent(id)}`;
+}
+watch(
+  () => props.reviewId,
+  (id, previous) => {
+    if (id || !previous) return;
+    if (openedFromList) window.scrollTo(0, listScroll);
+    openedFromList = false;
+  },
+  { flush: "post" },
+);
+
+// Back to the list: through the browser history when we came from it (so "back" doesn't
+// return to the review afterwards), otherwise (opened from a link) straight to the list.
+function closeReview() {
+  if (openedFromList) history.back();
+  else location.hash = "history";
 }
 
 async function remove(review) {
   if (!confirm(`Delete your review of “${review.exhibition_name}”?`)) return;
   try {
     await deleteReview(review);
+    if (openedFromList) history.back();
+    else location.replace("#history");
   } catch (err) {
     alert(`Couldn't delete the review: ${err.message}`);
   }
@@ -40,7 +67,47 @@ async function remove(review) {
 </script>
 
 <template>
-  <div class="page">
+  <!-- One review in full: #history/<id> -->
+  <div v-if="reviewId" class="page">
+    <header class="header">
+      <a class="back label" href="#history" @click.prevent="closeReview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        Visit History
+      </a>
+    </header>
+
+    <p v-if="!ready" class="state">Loading…</p>
+    <SignInPrompt v-else-if="!user" message="Sign in to see your reviews." />
+    <p v-else-if="!selected && (loading || !reviews.length) && !loadError" class="state">Loading…</p>
+    <div v-else-if="!selected" class="state">
+      <p>This review doesn't exist anymore.</p>
+      <a class="btn" href="#history">See all reviews</a>
+    </div>
+
+    <article v-else class="detail">
+      <div class="detail__photos">
+        <img
+          v-for="(src, i) in selected.photoUrls"
+          :key="src"
+          :src="src"
+          :alt="`${selected.exhibition_name}, photo ${i + 1} of ${selected.photoUrls.length}`"
+          decoding="async"
+        />
+      </div>
+      <p v-if="selected.photoUrls.length > 1" class="detail__swipe label">
+        {{ selected.photoUrls.length }} photos · swipe
+      </p>
+      <p class="review__meta label">{{ selected.gallery_name }} · {{ formatDay(selected.visited_on) }}</p>
+      <h2 class="detail__name">{{ selected.exhibition_name }}</h2>
+      <p v-if="selected.body" class="detail__body">{{ selected.body }}</p>
+      <div class="detail__actions">
+        <a class="btn" :href="selected.exhibition_url" target="_blank" rel="noopener">View exhibition</a>
+        <button class="review__delete label" type="button" @click="remove(selected)">Delete review</button>
+      </div>
+    </article>
+  </div>
+
+  <div v-else class="page">
     <header class="header">
       <h1 class="title caps">Visit History</h1>
       <nav v-if="user && reviews.length" class="modes" aria-label="Display">
@@ -95,20 +162,23 @@ async function remove(review) {
       </li>
     </ul>
 
-    <!-- Photos & text: the photo with the review beside it. -->
+    <!-- Photos & text: a summary of each review; tap it to read it in full. -->
     <ul v-else class="list">
-      <li v-for="r in reviews" :id="`review-${r.id}`" :key="r.id" class="review">
-        <div class="review__photos">
-          <img v-for="(src, i) in r.photoUrls" :key="src" :src="src" :alt="`${r.exhibition_name}, photo ${i + 1}`" loading="lazy" decoding="async" />
-        </div>
-        <div class="review__text">
-          <p class="review__meta label">{{ r.gallery_name }} · {{ formatDay(r.visited_on) }}</p>
-          <h2 class="review__name">
-            <a :href="r.exhibition_url" target="_blank" rel="noopener">{{ r.exhibition_name }}</a>
-          </h2>
-          <p v-if="r.body" class="review__body">{{ r.body }}</p>
-          <button class="review__delete label" type="button" @click="remove(r)">Delete</button>
-        </div>
+      <li v-for="r in reviews" :key="r.id">
+        <a class="review" :href="`#history/${r.id}`" @click.prevent="openReview(r.id)">
+          <span class="review__photo">
+            <img :src="r.photoUrls[0]" alt="" loading="lazy" decoding="async" />
+            <svg v-if="r.photoUrls.length > 1" class="tile__multi" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="7" y="3" width="14" height="14" /><path d="M4 7v13a1 1 0 0 0 1 1h12" />
+            </svg>
+          </span>
+          <span class="review__text">
+            <span class="review__meta label">{{ r.gallery_name }} · {{ formatDay(r.visited_on) }}</span>
+            <span class="review__name">{{ r.exhibition_name }}</span>
+            <span v-if="r.body" class="review__body">{{ r.body }}</span>
+          </span>
+          <svg class="review__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </a>
       </li>
     </ul>
   </div>
@@ -164,6 +234,9 @@ async function remove(review) {
 }
 .state p {
   margin: 0 0 20px;
+}
+.state .btn {
+  text-decoration: none;
 }
 .empty {
   margin-top: 96px;
@@ -232,20 +305,96 @@ ul {
 .list {
   margin-top: 16px;
 }
-.review {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 20px;
-  padding: 28px 0;
-  scroll-margin-top: 16px;
-}
-.review + .review {
+.list li + li {
   border-top: var(--rule);
 }
+.review {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.review__photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.review__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.review__text {
+  display: grid;
+  gap: 6px;
+}
+.review__meta {
+  display: block;
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.review__name {
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+/* The list shows the start of the review; the full text is on its page. */
+.review__body {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.review__chevron {
+  width: 16px;
+  fill: none;
+  stroke: var(--color-text-subtle);
+  stroke-width: 1.6;
+}
+.review__delete {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+/* Detail page */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin-left: -6px;
+  color: var(--color-text);
+  font-size: 11px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.back svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.detail {
+  margin-top: 16px;
+}
 /* Swipe through the photos when there are several. */
-.review__photos {
+.detail__photos {
   display: flex;
-  align-self: start;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   aspect-ratio: 4 / 5;
@@ -253,48 +402,53 @@ ul {
   background: var(--color-surface);
   scrollbar-width: none;
 }
-.review__photos::-webkit-scrollbar {
+.detail__photos::-webkit-scrollbar {
   display: none;
 }
-.review__photos img {
+.detail__photos img {
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
   object-fit: cover;
   scroll-snap-align: start;
 }
-.review__meta {
-  margin: 0 0 8px;
+.detail__swipe {
+  margin: 8px 0 0;
   font-size: 11px;
-  text-transform: uppercase;
 }
-.review__name {
-  margin: 0;
-  font-size: 17px;
+.detail .review__meta {
+  margin-top: 24px;
+}
+.detail__name {
+  margin: 8px 0 0;
+  font-size: 22px;
   font-weight: var(--weight-medium);
-  line-height: 1.35;
+  line-height: 1.3;
 }
-.review__name a {
-  color: inherit;
-  text-decoration: none;
-}
-.review__body {
-  margin: 12px 0 0;
-  font-size: 15px;
+.detail__body {
+  margin: 20px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.review__delete {
-  margin: 16px 0 0;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  font-size: 11px;
-  text-transform: uppercase;
+.detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: var(--rule);
 }
-@media (max-width: 380px) {
-  .review {
-    grid-template-columns: 1fr;
+.detail__actions .btn {
+  height: 44px;
+  text-decoration: none;
+}
+@media (min-width: 700px) {
+  .detail__photos {
+    aspect-ratio: 4 / 3;
   }
 }
 </style>
