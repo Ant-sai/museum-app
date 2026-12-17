@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T02:11:15.242Z",
+  "generatedAt": "2026-12-17T01:43:47.857Z",
   "galleries": [
     {
       "id": "kukje",
@@ -308,7 +308,7 @@
     },
     {
       "gallery": "mmca",
-      "status": "upcoming",
+      "status": "current",
       "name": "Étrangers à Paris: Korean Artists in France 1950s-1970s",
       "nameKo": "파리(巴里)의 이방인",
       "startDate": "2026-12-17",
@@ -317,7 +317,7 @@
         "MMCA Deoksugung"
       ],
       "image": "https://www.mmca.go.kr/upload/exhibition/2026/11/2026113009584371715624.gif",
-      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202601120002032"
+      "url": "https://www.mmca.go.kr/eng/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202601120002032"
     },
     {
       "gallery": "mmca",
