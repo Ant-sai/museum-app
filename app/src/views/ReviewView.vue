@@ -5,6 +5,7 @@ import { useAuth } from "../auth.js";
 import { calendarMonthCells, formatMonthLabel, shiftIsoMonth, todaySeoul } from "../dates.js";
 import { useReviews } from "../reviews.js";
 import { useI18n } from "vue-i18n";
+import { exhibitionArtist, exhibitionName } from "../exhibitionNames.js";
 
 const props = defineProps({
   exhibitionUrl: { type: String, default: "" },
@@ -118,6 +119,7 @@ async function submit() {
   try {
     await createReview({
       exhibition: exhibition.value,
+      exhibitionName: exhibitionName(exhibition.value, locale.value),
       galleryName: galleryName.value,
       visitedOn: visitedOn.value,
       body: body.value.trim(),
@@ -152,7 +154,8 @@ async function submit() {
     <form v-else class="form" @submit.prevent="submit">
       <div class="subject">
         <p class="label subject__gallery">{{ galleryName }}</p>
-        <h2 class="subject__name">{{ exhibition.name }}</h2>
+        <h2 class="subject__name" :lang="exhibition.names?.[locale] ? locale : undefined">{{ exhibitionName(exhibition, locale) }}</h2>
+        <p v-if="exhibitionArtist(exhibition, locale)" class="subject__artist">{{ exhibitionArtist(exhibition, locale) }}</p>
       </div>
 
       <div class="field">
@@ -340,6 +343,11 @@ async function submit() {
   margin: 0 0 8px;
   font-size: 11px;
   text-transform: uppercase;
+}
+.subject__artist {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 .subject__name {
   margin: 0;

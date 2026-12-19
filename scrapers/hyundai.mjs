@@ -22,7 +22,7 @@ export async function scrape() {
       const startDate = e.beginDt?.slice(0, 10);
       return {
         status: startDate > today ? "upcoming" : "current",
-        name: e.exbiNmKoStripped,
+        names: { ko: e.exbiNmKoStripped },
         startDate,
         endDate: e.endDt?.slice(0, 10),
         locations: (e.exbiPlaceList ?? []).map((p) => p.exbiPlaceNm),

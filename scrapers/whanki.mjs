@@ -38,9 +38,10 @@ export async function scrape() {
 
   const exhibitions = [];
   for (const e of items) {
+    const name = decode(e.title.rendered);
     exhibitions.push({
       status: STATUSES[e.exhibition_category.find((c) => STATUSES[c])],
-      name: decode(e.title.rendered),
+      names: { [/[가-힣]/.test(name) ? "ko" : "en"]: name },
       ...parseDates(await get(e.link, "text")),
       locations: e.exhibition_location.map((id) => decode(locationNames[id] ?? "")).filter(Boolean),
       image: e.yoast_head_json?.og_image?.[0]?.url ?? e._embedded?.["wp:featuredmedia"]?.[0]?.source_url,

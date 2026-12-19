@@ -72,10 +72,13 @@ export async function scrape() {
       const venue = VENUES[ko.labels[0]];
       if (!venue) continue;
       const enTitle = en.find((e) => samePost(e.url, ko.url))?.title;
+      const names = {};
+      if (enTitle) names.en = enTitle;
+      if (enTitle && /[가-힣]/.test(ko.title)) names.ko = ko.title;
+      if (!enTitle) names[/[가-힣]/.test(ko.title) ? "ko" : "en"] = ko.title;
       exhibitions.push({
         status,
-        name: enTitle || ko.title,
-        nameKo: enTitle && /[가-힣]/.test(ko.title) ? ko.title : undefined, // some "Korean" titles are English
+        names,
         ...parseDates(ko.dates),
         locations: [venue],
         image: ko.image ? encodeURI(ko.image) : undefined, // file names can be in Hangul

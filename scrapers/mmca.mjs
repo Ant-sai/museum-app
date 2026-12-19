@@ -2,7 +2,7 @@
 //
 // The site's list pages load their content from a JSON endpoint, /exhibitions/AjaxExhibitionList.do:
 // exhFlag=1 → current, 2 → upcoming; exhLangCd=02 → English entries (separate ids from Korean ones).
-// The English list gives name/url/image; the Korean one is matched on venue + dates for nameKo.
+// The English list gives name/url/image; the Korean one is matched on venue + dates for names.ko.
 const SITE = "https://www.mmca.go.kr";
 const API = `${SITE}/exhibitions/AjaxExhibitionList.do`;
 const STATUSES = { 1: "current", 2: "upcoming" };
@@ -49,13 +49,14 @@ export async function scrape() {
       const venue = VENUES[e.exhPlaCd];
       if (!venue) continue;
       // Two exhibitions can share venue and dates (e.g. collection I / II): break the tie on the
-      // trailing Roman numeral, else leave nameKo out.
+      // trailing Roman numeral, else omit the Korean name.
       let matches = ko.filter((k) => key(k) === key(e));
       if (matches.length > 1) matches = matches.filter((k) => numeral(k.exhTitle) === numeral(e.exhTitle));
+      const names = { en: decode(e.exhTitle) };
+      if (matches.length === 1) names.ko = decode(matches[0].exhTitle);
       exhibitions.push({
         status,
-        name: decode(e.exhTitle),
-        nameKo: matches.length === 1 ? decode(matches[0].exhTitle) : undefined,
+        names,
         startDate: e.exhStDt,
         endDate: e.exhEdDt,
         locations: [venue],

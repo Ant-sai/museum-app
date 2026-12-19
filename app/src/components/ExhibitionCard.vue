@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { formatCardRange } from "../dates.js";
 import { useSavedExhibitions } from "../savedExhibitions.js";
 import { useI18n } from "vue-i18n";
+import { exhibitionArtist, exhibitionName } from "../exhibitionNames.js";
 
 const props = defineProps({
   exhibition: { type: Object, required: true },
@@ -12,13 +13,15 @@ const props = defineProps({
 const { isSaved, toggleSaved } = useSavedExhibitions();
 const { t, locale } = useI18n();
 const saved = computed(() => isSaved(props.exhibition.url));
+const name = computed(() => exhibitionName(props.exhibition, locale.value));
+const artist = computed(() => exhibitionArtist(props.exhibition, locale.value));
 const dates = computed(() =>
   formatCardRange(props.exhibition.startDate, props.exhibition.endDate, locale.value) ?? t("dates.tba"),
 );
 const savedLabel = computed(() =>
   saved.value
-    ? t("card.removeSaved", { name: props.exhibition.name })
-    : t("card.save", { name: props.exhibition.name }),
+    ? t("card.removeSaved", { name: name.value })
+    : t("card.save", { name: name.value }),
 );
 const locations = computed(() =>
   (props.exhibition.locations ?? []).filter(
@@ -34,12 +37,12 @@ const imageFailed = ref(false);
       <img
         v-if="exhibition.image && !imageFailed"
         :src="exhibition.image"
-        :alt="exhibition.name"
+        :alt="name"
         loading="lazy"
         decoding="async"
         @error="imageFailed = true"
       />
-      <div v-else class="card__image-fallback label" role="img" :aria-label="t('common.photoUnavailable', { name: exhibition.name })">
+      <div v-else class="card__image-fallback label" role="img" :aria-label="t('common.photoUnavailable', { name })">
         {{ galleryName }}
       </div>
       <button
@@ -63,15 +66,15 @@ const imageFailed = ref(false);
         </span>
       </p>
       <h2 class="card__name">
-        <a class="card__link" :href="exhibition.url" target="_blank" rel="noopener">{{ exhibition.name }}</a>
+        <a class="card__link" :href="exhibition.url" target="_blank" rel="noopener" :lang="exhibition.names?.[locale] ? locale : undefined">{{ name }}</a>
       </h2>
-      <p v-if="exhibition.nameKo" class="card__name-ko" lang="ko">{{ exhibition.nameKo }}</p>
+      <p v-if="artist" class="card__artist">{{ artist }}</p>
       <div class="card__footer">
         <p class="card__dates label">{{ dates }}</p>
         <a
           class="card__review"
           :href="`#review/${encodeURIComponent(exhibition.url)}`"
-          :aria-label="t('card.writeReview', { name: exhibition.name })"
+          :aria-label="t('card.writeReview', { name })"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15.5 4.5 19.5 8.5 8.5 19.5H4.5V15.5z" />
@@ -176,6 +179,11 @@ const imageFailed = ref(false);
   font-weight: var(--weight-medium);
   line-height: 1.3;
   letter-spacing: 0;
+}
+.card__artist {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 .card__link {
   color: inherit;

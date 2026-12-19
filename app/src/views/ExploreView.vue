@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import ExhibitionCard from "../components/ExhibitionCard.vue";
 import { statusOf, todaySeoul } from "../dates.js";
 import { useSavedExhibitions } from "../savedExhibitions.js";
@@ -18,7 +18,29 @@ const tab = ref("current");
 const gallery = ref(null); // null = all galleries; otherwise a saved or gallery filter
 const searchOpen = ref(false);
 const query = ref("");
+const statusOpen = ref(false);
+const galleryOpen = ref(false);
+const statusPicker = ref(null);
+const galleryPicker = ref(null);
 const { saved, isSaved } = useSavedExhibitions();
+
+function chooseTab(nextTab) {
+  tab.value = nextTab;
+  statusOpen.value = false;
+}
+
+function chooseGallery(nextGallery) {
+  gallery.value = nextGallery;
+  galleryOpen.value = false;
+}
+
+function closeFilterMenusOnOutsidePointer(event) {
+  if (!statusPicker.value?.contains(event.target)) statusOpen.value = false;
+  if (!galleryPicker.value?.contains(event.target)) galleryOpen.value = false;
+}
+
+onMounted(() => document.addEventListener("pointerdown", closeFilterMenusOnOutsidePointer));
+onUnmounted(() => document.removeEventListener("pointerdown", closeFilterMenusOnOutsidePointer));
 
 const galleryNames = computed(() =>
   Object.fromEntries((props.data?.galleries ?? []).map((g) => [g.id, g.name])),
@@ -40,7 +62,11 @@ const visible = computed(() => {
   return (props.data?.exhibitions ?? []).filter((e) => {
     if (!matchesGallery(e) || statusOf(e, today) !== tab.value) return false;
     if (!search) return true;
-    const text = [e.name, e.nameKo, galleryNames.value[e.gallery], ...(e.locations ?? [])]
+    const text = [
+      ...Object.values(e.names ?? {}),
+      galleryNames.value[e.gallery],
+      ...(e.locations ?? []),
+    ]
       .filter(Boolean)
       .join(" ")
       .toLocaleLowerCase();
@@ -96,27 +122,58 @@ const updatedAt = computed(() =>
       </label>
 
       <div class="filters">
-        <label class="filter">
+        <div class="filter">
           <span class="filter__label label">{{ t("explore.status") }}</span>
-          <span class="filter__control">
-            <select v-model="tab">
-              <option value="current">{{ t("explore.current") }}</option>
-              <option value="upcoming">{{ t("explore.upcoming") }}</option>
-            </select>
-            <svg class="filter__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </span>
-        </label>
-        <label class="filter">
+          <div ref="statusPicker" class="filter__control">
+            <button
+              type="button"
+              class="filter__button"
+              aria-haspopup="listbox"
+              :aria-expanded="statusOpen"
+              @click="statusOpen = !statusOpen"
+              @keydown.esc="statusOpen = false"
+            >
+              <span>{{ tab === "current" ? t("explore.current") : t("explore.upcoming") }}</span>
+              <svg class="filter__chevron" :class="{ 'is-open': statusOpen }" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div v-if="statusOpen" class="filter__menu" role="listbox" :aria-label="t('explore.status')">
+              <button type="button" class="filter__option" :class="{ 'is-selected': tab === 'current' }" role="option" :aria-selected="tab === 'current'" @click="chooseTab('current')">
+                {{ t("explore.current") }}
+              </button>
+              <button type="button" class="filter__option" :class="{ 'is-selected': tab === 'upcoming' }" role="option" :aria-selected="tab === 'upcoming'" @click="chooseTab('upcoming')">
+                {{ t("explore.upcoming") }}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="filter">
           <span class="filter__label label">{{ t("explore.gallery") }}</span>
-          <span class="filter__control">
-            <select v-model="gallery" :disabled="!data">
-              <option :value="null">{{ t("explore.allGalleries") }}</option>
-              <option :value="SAVED">{{ t("explore.saved") }}</option>
-              <option v-for="g in sortedGalleries" :key="g.id" :value="g.id">{{ g.name }}</option>
-            </select>
-            <svg class="filter__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </span>
-        </label>
+          <div ref="galleryPicker" class="filter__control">
+            <button
+              type="button"
+              class="filter__button"
+              aria-haspopup="listbox"
+              :aria-expanded="galleryOpen"
+              :disabled="!data"
+              @click="galleryOpen = !galleryOpen"
+              @keydown.esc="galleryOpen = false"
+            >
+              <span>{{ gallery === SAVED ? t("explore.saved") : gallery ? galleryNames[gallery] : t("explore.allGalleries") }}</span>
+              <svg class="filter__chevron" :class="{ 'is-open': galleryOpen }" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div v-if="galleryOpen" class="filter__menu filter__menu--gallery" role="listbox" :aria-label="t('explore.gallery')">
+              <button type="button" class="filter__option" :class="{ 'is-selected': !gallery }" role="option" :aria-selected="!gallery" @click="chooseGallery(null)">
+                {{ t("explore.allGalleries") }}
+              </button>
+              <button type="button" class="filter__option" :class="{ 'is-selected': gallery === SAVED }" role="option" :aria-selected="gallery === SAVED" @click="chooseGallery(SAVED)">
+                {{ t("explore.saved") }}
+              </button>
+              <button v-for="g in sortedGalleries" :key="g.id" type="button" class="filter__option" :class="{ 'is-selected': gallery === g.id }" role="option" :aria-selected="gallery === g.id" @click="chooseGallery(g.id)">
+                {{ g.name }}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -132,7 +189,7 @@ const updatedAt = computed(() =>
       <p v-else-if="!sorted.length" class="state">{{ emptyMessage }}</p>
       <ExhibitionCard
         v-for="e in sorted"
-        :key="e.url + e.name"
+        :key="e.url"
         :exhibition="e"
         :gallery-name="galleryNames[e.gallery] ?? e.gallery"
       />
@@ -211,42 +268,93 @@ const updatedAt = computed(() =>
   position: relative;
   display: block;
 }
-.filter select {
+.filter__control {
+  position: relative;
+  z-index: 4;
+}
+.filter__button {
+  display: flex;
   width: 100%;
-  padding: 10px 32px 10px 12px;
+  height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
   border: var(--rule);
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
   font-size: 11px;
   font-weight: var(--weight-medium);
   line-height: 1.2;
-  text-overflow: ellipsis;
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
-  appearance: none;
-  transition: border-color var(--duration) var(--ease);
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
 }
-.filter select:hover,
-.filter select:focus-visible {
+.filter__button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filter__button:hover,
+.filter__button:focus-visible,
+.filter__button[aria-expanded="true"] {
   border-color: var(--color-text);
 }
-.filter select option {
-  background: var(--color-bg);
-  color: var(--color-text);
-  text-transform: none;
+.filter__button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .filter__chevron {
-  position: absolute;
-  top: 50%;
-  right: 10px;
   width: 14px;
+  flex: 0 0 14px;
+  margin-left: 4px;
   fill: none;
-  stroke: var(--color-text-muted);
+  stroke: currentColor;
   stroke-width: 1.6;
   pointer-events: none;
-  transform: translateY(-50%);
+  transition: transform var(--duration) var(--ease);
+}
+.filter__chevron.is-open {
+  transform: rotate(180deg);
+}
+.filter__menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  padding: 4px;
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(42 33 28 / 0.12);
+}
+.filter__menu--gallery {
+  max-height: 260px;
+  overflow-y: auto;
+}
+.filter__option {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+}
+.filter__option:hover,
+.filter__option:focus-visible {
+  background: var(--color-bg);
+}
+.filter__option.is-selected {
+  color: var(--color-accent);
 }
 .list {
   display: grid;

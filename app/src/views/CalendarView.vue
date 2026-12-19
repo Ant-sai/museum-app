@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { calendarMonthCells, formatCardRange, formatMonthLabel, shiftIsoMonth, todaySeoul } from "../dates.js";
 import { useI18n } from "vue-i18n";
+import { exhibitionArtist, exhibitionName } from "../exhibitionNames.js";
 
 const props = defineProps({
   data: { type: Object, default: null },
@@ -135,7 +136,7 @@ function goToday() {
       <p v-else-if="!onView.length" class="state">{{ t("calendar.noExhibitions") }}</p>
       <a
         v-for="e in onView"
-        :key="e.url + e.name"
+        :key="e.url"
         class="row"
         :href="e.url"
         target="_blank"
@@ -146,7 +147,8 @@ function goToday() {
         </span>
         <span class="row__body">
           <span class="row__gallery label">{{ galleryNames[e.gallery] ?? e.gallery }}</span>
-          <span class="row__name">{{ e.name }}</span>
+          <span class="row__name" :lang="e.names?.[locale] ? locale : undefined">{{ exhibitionName(e, locale) }}</span>
+          <span v-if="exhibitionArtist(e, locale)" class="row__artist">{{ exhibitionArtist(e, locale) }}</span>
           <span class="row__meta label">
             <span v-if="badge(e)" class="row__badge">{{ badge(e) }}</span>
             {{ formatCardRange(e.startDate, e.endDate, locale) ?? t("dates.tba") }}
@@ -324,6 +326,10 @@ function goToday() {
 .row__gallery {
   font-size: 11px;
   text-transform: uppercase;
+}
+.row__artist {
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 .row__name {
   font-size: 16px;

@@ -62,9 +62,12 @@ export async function scrape() {
     const location = text(h1?.[1].match(/data-categories="([^"]*)"/)?.[1]);
     // The gallery also lists its yearly programme ("Upcoming Exhibitions in 2026") as an entry.
     if (/^upcoming exhibitions\b/i.test(text(h1?.[2]))) continue;
+    const name = text(h2?.[1]) || text(h1?.[2]);
+    const artist = text(h1?.[2]) || undefined;
     exhibitions.push({
       status,
-      name: text(h2?.[1]) || text(h1?.[2]), // h1 = artist, h2 = title (missing for some group shows)
+      names: { [/[가-힣]/.test(name) ? "ko" : "en"]: name },
+      ...(artist ? { artists: { [/[가-힣]/.test(artist) ? "ko" : "en"]: artist } } : {}),
       ...parseDates(text(h3?.[1])),
       locations: location ? location.split(/\s*\|\s*/).slice(-1) : [], // "P K M GALLERY | BARTLEBY…" → "BARTLEBY…"
       image,

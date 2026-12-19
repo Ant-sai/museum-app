@@ -106,6 +106,8 @@
     "allReviews": "See all reviews",
     "viewExhibition": "View exhibition",
     "deleteReview": "Delete review",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
     "deleteConfirmation": "Delete your review of “{name}”?",
     "deleteError": "Couldn't delete the review: {error}",
     "loadError": "Couldn't load your reviews.",

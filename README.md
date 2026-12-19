@@ -29,7 +29,8 @@ app/               Vue 3 + Vite PWA
 | Pace Gallery | HTML of `/exhibitions/status/on-view-upcoming/` (all locations), Seoul only |
 
 To add a gallery: create `scrapers/<id>.mjs` exporting `scrape()` that returns
-`{ status, name, nameKo?, startDate, endDate, locations, image?, url }[]`, then register it in `scrapers/build.mjs`.
+`{ status, names: { en?, ko? }, startDate, endDate, locations, image?, url }[]`, then register it in `scrapers/build.mjs`.
+Put each available title directly under its language key; omit a key when that translation is unavailable.
 `image` should be the gallery's official exhibition image URL when available.
 
 ## Development

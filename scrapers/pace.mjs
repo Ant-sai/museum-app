@@ -41,7 +41,8 @@ export async function scrape() {
     const subtitle = field("subtitle");
     exhibitions.push({
       status,
-      name: subtitle ? `${artist}: ${subtitle}` : artist, // "Pam Evelyn: The Wild Asphalt"
+      names: { en: subtitle ? `${artist}: ${subtitle}` : artist }, // "Pam Evelyn: The Wild Asphalt"
+      artists: { en: artist },
       ...parseDates(field("date")),
       locations: [],
       image: card.match(/<img\b[^>]*\bsrc="([^"]+)"/)?.[1],

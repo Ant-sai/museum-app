@@ -35,13 +35,13 @@ const decode = (s) =>
     .replace(/&([a-z]+);/gi, (m, n) => NAMED[n] ?? m)
     .replace(/[ \t ]+/g, " ");
 
-// "EN<br />\r\nKO" → { name, nameKo }; a line starting with ":" continues the previous one.
+// "EN<br />\r\nKO" → { names: { en, ko } }; a line starting with ":" continues the previous one.
 function splitTitle(raw) {
   const lines = decode(raw).split(/<br\s*\/?>/i).map((l) => l.trim()).filter(Boolean);
   const join = (ls) => ls.join(" ").replace(/\s+:/g, ":").trim() || undefined;
   const ko = join(lines.filter((l) => /[가-힣]/.test(l)));
   const en = join(lines.filter((l) => !/[가-힣]/.test(l)));
-  return { name: en ?? ko, nameKo: en ? ko : undefined };
+  return { names: { ...(en ? { en } : {}), ...(ko ? { ko } : {}) } };
 }
 
 // "June 9 – July 19, 2026" or "August 24, 2026 - October 18, 2026" → ISO dates
@@ -74,7 +74,9 @@ export async function scrape() {
         image: item.image ? new URL(item.image, SITE).toString() : undefined,
         // Some exhibitions have no detail page (url = "javascript:void(0);"): link to the list, with
         // the title as fragment, since saved exhibitions and reviews are keyed on url.
-        url: item.url.startsWith("/") ? SITE + item.url : `${SITE}/exhibitions#${slug(title.name)}`,
+        url: item.url.startsWith("/")
+          ? SITE + item.url
+          : `${SITE}/exhibitions#${slug(title.names.en ?? title.names.ko)}`,
       });
     }
   }

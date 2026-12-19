@@ -106,6 +106,8 @@
     "allReviews": "전체 리뷰 보기",
     "viewExhibition": "전시 보기",
     "deleteReview": "리뷰 삭제",
+    "cancel": "취소",
+    "deleting": "삭제 중…",
     "deleteConfirmation": "“{name}” 리뷰를 삭제할까요?",
     "deleteError": "리뷰를 삭제하지 못했습니다: {error}",
     "loadError": "리뷰를 불러오지 못했습니다.",

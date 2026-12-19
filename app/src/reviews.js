@@ -75,7 +75,7 @@ function resize(file) {
 }
 
 // photos: [{ file, caption }] in display order.
-async function createReview({ exhibition, galleryName, visitedOn, body, photos }) {
+async function createReview({ exhibition, exhibitionName, galleryName, visitedOn, body, photos }) {
   const uid = user.value.id;
   const captions = photos.map((p) => (p.caption ?? "").trim());
   const paths = [];
@@ -90,7 +90,7 @@ async function createReview({ exhibition, galleryName, visitedOn, body, photos }
       .from("reviews")
       .insert({
         exhibition_url: exhibition.url,
-        exhibition_name: exhibition.name,
+        exhibition_name: exhibitionName ?? exhibition.names?.ko ?? exhibition.names?.en ?? "",
         gallery_name: galleryName,
         visited_on: visitedOn,
         body,

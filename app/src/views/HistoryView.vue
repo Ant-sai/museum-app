@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onActivated, ref, watch } from "vue";
+import { computed, nextTick, onActivated, ref, watch } from "vue";
 import SignInPrompt from "../components/SignInPrompt.vue";
 import { useAuth } from "../auth.js";
 import { formatDay } from "../dates.js";
@@ -56,14 +56,35 @@ function closeReview() {
   else location.hash = "history";
 }
 
+const pendingDelete = ref(null);
+const deleteBusy = ref(false);
+const deleteError = ref("");
+
+async function requestDelete(review) {
+  pendingDelete.value = review;
+  deleteError.value = "";
+  await nextTick();
+  document.querySelector(".delete-dialog__cancel")?.focus();
+}
+
+function cancelDelete() {
+  if (deleteBusy.value) return;
+  pendingDelete.value = null;
+  deleteError.value = "";
+}
+
 async function remove(review) {
-  if (!confirm(t("history.deleteConfirmation", { name: review.exhibition_name }))) return;
+  deleteBusy.value = true;
+  deleteError.value = "";
   try {
     await deleteReview(review);
+    pendingDelete.value = null;
     if (openedFromList) history.back();
     else location.replace("#history");
   } catch (err) {
-    alert(t("history.deleteError", { error: err.message }));
+    deleteError.value = t("history.deleteError", { error: err.message });
+  } finally {
+    deleteBusy.value = false;
   }
 }
 </script>
@@ -88,7 +109,10 @@ async function remove(review) {
 
     <!-- Laid out like a blog post: title, then each photo with its caption, then the text. -->
     <article v-else class="detail">
-      <p class="review__meta label">{{ selected.gallery_name }} · {{ formatDay(selected.visited_on, locale) }}</p>
+      <p class="review__meta label">
+        <span>{{ selected.gallery_name }}</span>
+        <span>{{ formatDay(selected.visited_on, locale) }}</span>
+      </p>
       <h2 class="detail__name">{{ selected.exhibition_name }}</h2>
       <figure v-for="(item, i) in selected.photoItems" :key="item.url" class="detail__photo">
         <img
@@ -102,7 +126,7 @@ async function remove(review) {
       <p v-if="selected.body" class="detail__body">{{ selected.body }}</p>
       <div class="detail__actions">
         <a class="btn" :href="selected.exhibition_url" target="_blank" rel="noopener">{{ t("history.viewExhibition") }}</a>
-        <button class="review__delete label" type="button" @click="remove(selected)">{{ t("history.deleteReview") }}</button>
+        <button class="review__delete label" type="button" @click="requestDelete(selected)">{{ t("history.deleteReview") }}</button>
       </div>
     </article>
   </div>
@@ -178,7 +202,10 @@ async function remove(review) {
             </svg>
           </span>
           <span class="review__text">
-            <span class="review__meta label">{{ r.gallery_name }} · {{ formatDay(r.visited_on, locale) }}</span>
+            <span class="review__meta label">
+              <span>{{ r.gallery_name }}</span>
+              <span>{{ formatDay(r.visited_on, locale) }}</span>
+            </span>
             <span class="review__name">{{ r.exhibition_name }}</span>
             <span v-if="r.body" class="review__body">{{ r.body }}</span>
           </span>
@@ -187,6 +214,30 @@ async function remove(review) {
       </li>
     </ul>
   </div>
+
+  <Teleport to="body">
+    <div v-if="pendingDelete" class="delete-dialog-backdrop" @click.self="cancelDelete">
+      <section
+        class="delete-dialog"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="t('history.deleteReview')"
+        @keydown.esc="cancelDelete"
+      >
+        <p class="delete-dialog__label label">{{ t("history.deleteReview") }}</p>
+        <p class="delete-dialog__copy">{{ t("history.deleteConfirmation", { name: pendingDelete.exhibition_name }) }}</p>
+        <p v-if="deleteError" class="delete-dialog__error" role="alert">{{ deleteError }}</p>
+        <div class="delete-dialog__actions">
+          <button class="btn delete-dialog__cancel" type="button" :disabled="deleteBusy" @click="cancelDelete">
+            {{ t("history.cancel") }}
+          </button>
+          <button class="btn btn--accent" type="button" :disabled="deleteBusy" @click="remove(pendingDelete)">
+            {{ deleteBusy ? t("history.deleting") : t("history.deleteReview") }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -341,7 +392,8 @@ ul {
   gap: 6px;
 }
 .review__meta {
-  display: block;
+  display: grid;
+  gap: 2px;
   margin: 0;
   font-size: 11px;
   text-transform: uppercase;
@@ -369,11 +421,66 @@ ul {
   stroke-width: 1.6;
 }
 .review__delete {
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  font-size: 11px;
+ min-height: 44px;
+ padding: 10px 12px;
+ border: 1px solid var(--color-border);
+ border-radius: var(--radius);
+ background: transparent;
+ color: var(--color-text-muted);
+ font-size: 11px;
+ text-transform: uppercase;
+}
+.review__delete:hover,
+.review__delete:focus-visible {
+ border-color: var(--color-accent);
+ color: var(--color-accent);
+}
+
+.delete-dialog-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(30 25 21 / 0.42);
+}
+.delete-dialog {
+  width: min(100%, 420px);
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: 0 16px 48px rgb(30 25 21 / 0.18);
+}
+.delete-dialog__label {
+  margin: 0 0 12px;
+  color: var(--color-accent);
   text-transform: uppercase;
+}
+.delete-dialog__copy {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.delete-dialog__error {
+  margin: 16px 0 0;
+  color: var(--color-accent);
+  font-size: 13px;
+}
+.delete-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+.delete-dialog__actions .btn {
+  min-height: 44px;
+}
+.delete-dialog__actions .btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 /* Detail page */

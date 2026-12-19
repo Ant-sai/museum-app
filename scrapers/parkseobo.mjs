@@ -42,8 +42,7 @@ export async function scrape() {
     const image = images.filter((i) => i.at < ko.at).at(-1)?.src;
     exhibitions.push({
       status: startDate > now ? "upcoming" : "current",
-      name: en?.title ?? ko.title,
-      nameKo: en ? ko.title : undefined,
+      names: { ...(en ? { en: en.title } : {}), ko: ko.title },
       startDate,
       endDate,
       locations: [],
