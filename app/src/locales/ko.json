@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "주 메뉴",
+    "explore": "둘러보기",
+    "calendar": "캘린더",
+    "history": "방문 기록",
+    "account": "계정"
+  },
+  "language": {
+    "label": "언어",
+    "korean": "한국어",
+    "english": "English"
+  },
+  "common": {
+    "loading": "불러오는 중…",
+    "tryAgain": "다시 시도",
+    "backToExplore": "둘러보기로 돌아가기",
+    "photoUnavailable": "{name} 이미지 없음"
+  },
+  "dates": {
+    "tba": "일정 미정",
+    "lastDay": "마지막 날",
+    "dayLeft": "{count}일 남음",
+    "daysLeft": "{count}일 남음",
+    "opensTomorrow": "내일 시작",
+    "opensInDays": "{count}일 후 시작"
+  },
+  "app": {
+    "loadError": "전시 정보를 불러오지 못했습니다."
+  },
+  "explore": {
+    "title": "둘러보기",
+    "closeSearch": "검색 닫기",
+    "search": "전시 검색",
+    "searchPlaceholder": "전시 또는 갤러리 검색",
+    "status": "전시 상태",
+    "current": "전시 중",
+    "upcoming": "예정 전시",
+    "gallery": "갤러리",
+    "allGalleries": "전체 갤러리",
+    "saved": "저장한 전시",
+    "exhibition": "전시",
+    "exhibitions": "전시",
+    "updated": "업데이트 {date}",
+    "noMatches": "“{query}”에 해당하는 전시가 없습니다.",
+    "noSavedYet": "저장한 전시가 없습니다. 전시 카드의 책갈피를 눌러 저장해 보세요.",
+    "noSavedCurrent": "저장한 전시 중 현재 관람할 수 있는 전시가 없습니다.",
+    "noSavedUpcoming": "저장한 전시 중 예정된 전시가 없습니다.",
+    "noAtGallery": "{gallery}에 {status} 전시가 없습니다.",
+    "noExhibitions": "{status} 전시가 없습니다.",
+    "currentStatus": "현재 관람할 수 있는",
+    "upcomingStatus": "예정된"
+  },
+  "card": {
+    "removeSaved": "저장한 전시에서 {name} 삭제",
+    "save": "{name} 저장",
+    "writeReview": "{name} 리뷰 작성"
+  },
+  "calendar": {
+    "title": "캘린더",
+    "exhibitionCalendar": "전시 캘린더",
+    "previousMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "opening": "전시 시작",
+    "closing": "전시 종료",
+    "today": "오늘",
+    "noExhibitions": "오늘 관람할 수 있는 전시가 없습니다.",
+    "opensToday": "오늘 시작",
+    "lastDay": "마지막 날",
+    "openingCount": "전시 시작 {count}건",
+    "closingCount": "전시 종료 {count}건"
+  },
+  "account": {
+    "title": "계정",
+    "unavailable": "계정 기능을 아직 사용할 수 없습니다.",
+    "signedIn": "로그인됨",
+    "signOut": "로그아웃",
+    "signIn": "로그인",
+    "createAccount": "계정 만들기",
+    "continueNaver": "네이버로 계속하기",
+    "continueKakao": "카카오로 계속하기",
+    "continueGoogle": "Google로 계속하기",
+    "orWithEmail": "또는 이메일로",
+    "firstName": "이름",
+    "lastName": "성",
+    "email": "이메일",
+    "password": "비밀번호",
+    "passwordHint": "8자 이상 입력해 주세요",
+    "pleaseWait": "잠시만 기다려 주세요…",
+    "confirmationSent": "{email}(으)로 확인 링크를 보냈습니다. 링크를 열어 계정 생성을 완료해 주세요."
+  },
+  "signInPrompt": {
+    "required": "로그인이 필요합니다",
+    "signIn": "로그인",
+    "reviews": "방문한 전시의 리뷰를 작성하려면 로그인해 주세요.",
+    "seeReviews": "리뷰를 확인하려면 로그인해 주세요.",
+    "keepHistory": "사진과 리뷰로 전시 관람 기록을 남기려면 로그인해 주세요."
+  },
+  "history": {
+    "title": "방문 기록",
+    "photos": "사진",
+    "photosAndText": "사진과 글",
+    "display": "표시 방식",
+    "showMode": "{mode} 보기",
+    "reviewMissing": "이 리뷰는 더 이상 존재하지 않습니다.",
+    "allReviews": "전체 리뷰 보기",
+    "viewExhibition": "전시 보기",
+    "deleteReview": "리뷰 삭제",
+    "deleteConfirmation": "“{name}” 리뷰를 삭제할까요?",
+    "deleteError": "리뷰를 삭제하지 못했습니다: {error}",
+    "loadError": "리뷰를 불러오지 못했습니다.",
+    "emptyTitle": "아직 리뷰가 없습니다",
+    "emptyDescription": "둘러보기에서 전시 카드의 연필 아이콘을 눌러 관람 후기를 남겨 보세요.",
+    "goToExplore": "전시 둘러보기",
+    "photoAlt": "{name}, 사진 {number}/{total}",
+    "reviewTile": "{name}, {date}"
+  },
+  "review": {
+    "title": "리뷰 작성",
+    "signInMessage": "방문한 전시의 리뷰를 작성하려면 로그인해 주세요.",
+    "notListed": "이 전시는 더 이상 목록에 없습니다.",
+    "visitedOn": "관람 날짜",
+    "chooseDate": "관람 날짜 선택",
+    "calendarDates": "캘린더 날짜",
+    "photos": "사진",
+    "photoLimit": "최소 1장, 최대 {count}장",
+    "movePhotoUp": "사진 {number} 위로 이동",
+    "movePhotoDown": "사진 {number} 아래로 이동",
+    "removePhoto": "사진 {number} 삭제",
+    "photoAlt": "사진 {number}",
+    "captionForPhoto": "사진 {number} 설명",
+    "captionPlaceholder": "사진 설명 추가",
+    "addMorePhotos": "사진 더 추가",
+    "addPhotos": "사진 추가",
+    "yourReview": "리뷰",
+    "reviewPlaceholder": "전시에서 어떤 점이 기억에 남았나요?",
+    "addPhotoError": "사진을 한 장 이상 추가해 주세요.",
+    "saving": "저장 중…",
+    "publish": "방문 기록에 게시"
+  }
+}

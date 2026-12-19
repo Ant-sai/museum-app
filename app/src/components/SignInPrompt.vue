@@ -1,7 +1,9 @@
 <script setup>
 import { authConfigured, requireSignIn } from "../auth.js";
+import { useI18n } from "vue-i18n";
 
 defineProps({ message: { type: String, required: true } });
+const { t } = useI18n();
 </script>
 
 <template>
@@ -10,9 +12,9 @@ defineProps({ message: { type: String, required: true } });
       <circle cx="12" cy="8" r="4" />
       <path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" />
     </svg>
-    <p class="prompt__title caps">Sign in required</p>
-    <p class="prompt__copy">{{ authConfigured ? message : "Accounts are not available yet." }}</p>
-    <button v-if="authConfigured" class="btn btn--accent" type="button" @click="requireSignIn">Sign in</button>
+    <p class="prompt__title caps">{{ t("signInPrompt.required") }}</p>
+    <p class="prompt__copy">{{ authConfigured ? message : t("account.unavailable") }}</p>
+    <button v-if="authConfigured" class="btn btn--accent" type="button" @click="requireSignIn">{{ t("signInPrompt.signIn") }}</button>
   </section>
 </template>
 

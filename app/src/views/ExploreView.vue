@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import ExhibitionCard from "../components/ExhibitionCard.vue";
 import { statusOf, todaySeoul } from "../dates.js";
 import { useSavedExhibitions } from "../savedExhibitions.js";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   data: { type: Object, default: null },
@@ -10,12 +11,9 @@ const props = defineProps({
 });
 defineEmits(["retry"]);
 
-const TABS = [
-  { id: "current", label: "Current" },
-  { id: "upcoming", label: "Upcoming" },
-];
 const SAVED = "saved"; // special value of the gallery filter
 
+const { t, locale } = useI18n();
 const tab = ref("current");
 const gallery = ref(null); // null = all galleries; otherwise a saved or gallery filter
 const searchOpen = ref(false);
@@ -57,19 +55,19 @@ const sorted = computed(() => {
 });
 
 const emptyMessage = computed(() => {
-  if (query.value.trim()) return `No exhibitions match “${query.value.trim()}”.`;
+  if (query.value.trim()) return t("explore.noMatches", { query: query.value.trim() });
   if (gallery.value === SAVED && !saved.value.size) {
-    return "No saved exhibitions yet. Tap the bookmark on an exhibition to save it.";
+    return t("explore.noSavedYet");
   }
-  const what = tab.value === "current" ? "on view" : "upcoming";
-  if (gallery.value === SAVED) return `No saved exhibitions ${what}.`;
-  if (gallery.value) return `No exhibitions ${what} at ${galleryNames.value[gallery.value]}.`;
-  return `No exhibitions ${what}.`;
+  const status = tab.value === "current" ? t("explore.currentStatus") : t("explore.upcomingStatus");
+  if (gallery.value === SAVED) return t(tab.value === "current" ? "explore.noSavedCurrent" : "explore.noSavedUpcoming");
+  if (gallery.value) return t("explore.noAtGallery", { status, gallery: galleryNames.value[gallery.value] });
+  return t("explore.noExhibitions", { status });
 });
 
 const updatedAt = computed(() =>
   props.data?.generatedAt
-    ? new Date(props.data.generatedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })
+    ? new Date(props.data.generatedAt).toLocaleString(locale.value, { dateStyle: "long", timeStyle: "short" })
     : null,
 );
 </script>
@@ -78,11 +76,11 @@ const updatedAt = computed(() =>
   <div class="page">
     <header class="header">
       <div class="header__brand-row">
-        <h1 class="header__title caps">Explore</h1>
+        <h1 class="header__title caps">{{ t("explore.title") }}</h1>
         <button
           class="icon-btn"
           type="button"
-          :aria-label="searchOpen ? 'Close search' : 'Search exhibitions'"
+          :aria-label="searchOpen ? t('explore.closeSearch') : t('explore.search')"
           :aria-expanded="searchOpen"
           @click="searchOpen = !searchOpen; query = ''"
         >
@@ -93,26 +91,27 @@ const updatedAt = computed(() =>
         </button>
       </div>
       <label v-if="searchOpen" class="search-field">
-        <span class="sr-only">Search exhibitions</span>
-        <input v-model="query" type="search" placeholder="Search exhibitions or galleries" autofocus />
+        <span class="sr-only">{{ t("explore.search") }}</span>
+        <input v-model="query" type="search" :placeholder="t('explore.searchPlaceholder')" autofocus />
       </label>
 
       <div class="filters">
         <label class="filter">
-          <span class="filter__label label">Status</span>
+          <span class="filter__label label">{{ t("explore.status") }}</span>
           <span class="filter__control">
             <select v-model="tab">
-              <option v-for="t in TABS" :key="t.id" :value="t.id">{{ t.label }}</option>
+              <option value="current">{{ t("explore.current") }}</option>
+              <option value="upcoming">{{ t("explore.upcoming") }}</option>
             </select>
             <svg class="filter__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </span>
         </label>
         <label class="filter">
-          <span class="filter__label label">Gallery</span>
+          <span class="filter__label label">{{ t("explore.gallery") }}</span>
           <span class="filter__control">
             <select v-model="gallery" :disabled="!data">
-              <option :value="null">All galleries</option>
-              <option :value="SAVED">Saved</option>
+              <option :value="null">{{ t("explore.allGalleries") }}</option>
+              <option :value="SAVED">{{ t("explore.saved") }}</option>
               <option v-for="g in sortedGalleries" :key="g.id" :value="g.id">{{ g.name }}</option>
             </select>
             <svg class="filter__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -123,13 +122,13 @@ const updatedAt = computed(() =>
 
     <main class="list" aria-live="polite">
       <p v-if="data && !error" class="results-count label">
-        {{ sorted.length }} {{ sorted.length === 1 ? "exhibition" : "exhibitions" }}
+        {{ sorted.length }} {{ t(sorted.length === 1 ? "explore.exhibition" : "explore.exhibitions") }}
       </p>
       <div v-if="error" class="state">
         <p>{{ error }}</p>
-        <button class="btn" type="button" @click="$emit('retry')">Try again</button>
+        <button class="btn" type="button" @click="$emit('retry')">{{ t("common.tryAgain") }}</button>
       </div>
-      <p v-else-if="!data" class="state">Loading…</p>
+      <p v-else-if="!data" class="state">{{ t("common.loading") }}</p>
       <p v-else-if="!sorted.length" class="state">{{ emptyMessage }}</p>
       <ExhibitionCard
         v-for="e in sorted"
@@ -137,7 +136,7 @@ const updatedAt = computed(() =>
         :exhibition="e"
         :gallery-name="galleryNames[e.gallery] ?? e.gallery"
       />
-      <p v-if="updatedAt" class="updated label">Updated {{ updatedAt }}</p>
+      <p v-if="updatedAt" class="updated label">{{ t("explore.updated", { date: updatedAt }) }}</p>
     </main>
   </div>
 </template>

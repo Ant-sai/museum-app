@@ -6,8 +6,10 @@ import CalendarView from "./views/CalendarView.vue";
 import HistoryView from "./views/HistoryView.vue";
 import AccountView from "./views/AccountView.vue";
 import ReviewView from "./views/ReviewView.vue";
+import { useI18n } from "vue-i18n";
 
 const VIEWS = { explore: ExploreView, calendar: CalendarView, history: HistoryView, account: AccountView, review: ReviewView };
+const { t } = useI18n();
 
 // The current view lives in the URL hash (#calendar, #review/<exhibition url>, #history/<review id>…)
 // so the back button and reloads work.
@@ -32,6 +34,7 @@ function navigate(id) {
 
 const data = ref(null);
 const error = ref(null);
+const displayError = computed(() => (error.value ? t(error.value) : null));
 
 async function load() {
   error.value = null;
@@ -40,7 +43,7 @@ async function load() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data.value = await res.json();
   } catch (err) {
-    error.value = "Couldn't load exhibitions.";
+    error.value = "app.loadError";
     console.error(err);
   }
 }
@@ -56,7 +59,7 @@ onMounted(load);
         :is="VIEWS[view]"
         v-bind="view === 'review' ? { exhibitionUrl: route.param } : view === 'history' ? { reviewId: route.param } : {}"
         :data="data"
-        :error="error"
+        :error="displayError"
         @retry="load"
       />
     </KeepAlive>

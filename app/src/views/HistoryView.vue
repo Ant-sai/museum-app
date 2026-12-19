@@ -4,6 +4,7 @@ import SignInPrompt from "../components/SignInPrompt.vue";
 import { useAuth } from "../auth.js";
 import { formatDay } from "../dates.js";
 import { useReviews } from "../reviews.js";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   data: Object,
@@ -13,11 +14,12 @@ const props = defineProps({
 defineEmits(["retry"]);
 
 const MODES = [
-  { id: "photos", label: "Photos" },
-  { id: "full", label: "Photos & text" },
+  { id: "photos", key: "history.photos" },
+  { id: "full", key: "history.photosAndText" },
 ];
 const MODE_KEY = "historyDisplay";
 
+const { t, locale } = useI18n();
 const { user, ready } = useAuth();
 const { reviews, loading, loadError, reload, refreshIfStale, deleteReview } = useReviews();
 
@@ -55,13 +57,13 @@ function closeReview() {
 }
 
 async function remove(review) {
-  if (!confirm(`Delete your review of “${review.exhibition_name}”?`)) return;
+  if (!confirm(t("history.deleteConfirmation", { name: review.exhibition_name }))) return;
   try {
     await deleteReview(review);
     if (openedFromList) history.back();
     else location.replace("#history");
   } catch (err) {
-    alert(`Couldn't delete the review: ${err.message}`);
+    alert(t("history.deleteError", { error: err.message }));
   }
 }
 </script>
@@ -72,26 +74,26 @@ async function remove(review) {
     <header class="header">
       <a class="back label" href="#history" @click.prevent="closeReview">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-        Visit History
+        {{ t("history.title") }}
       </a>
     </header>
 
-    <p v-if="!ready" class="state">Loading…</p>
-    <SignInPrompt v-else-if="!user" message="Sign in to see your reviews." />
-    <p v-else-if="!selected && (loading || !reviews.length) && !loadError" class="state">Loading…</p>
+    <p v-if="!ready" class="state">{{ t("common.loading") }}</p>
+    <SignInPrompt v-else-if="!user" :message="t('signInPrompt.seeReviews')" />
+    <p v-else-if="!selected && (loading || !reviews.length) && !loadError" class="state">{{ t("common.loading") }}</p>
     <div v-else-if="!selected" class="state">
-      <p>This review doesn't exist anymore.</p>
-      <a class="btn" href="#history">See all reviews</a>
+      <p>{{ t("history.reviewMissing") }}</p>
+      <a class="btn" href="#history">{{ t("history.allReviews") }}</a>
     </div>
 
     <!-- Laid out like a blog post: title, then each photo with its caption, then the text. -->
     <article v-else class="detail">
-      <p class="review__meta label">{{ selected.gallery_name }} · {{ formatDay(selected.visited_on) }}</p>
+      <p class="review__meta label">{{ selected.gallery_name }} · {{ formatDay(selected.visited_on, locale) }}</p>
       <h2 class="detail__name">{{ selected.exhibition_name }}</h2>
       <figure v-for="(item, i) in selected.photoItems" :key="item.url" class="detail__photo">
         <img
           :src="item.url"
-          :alt="item.caption || `${selected.exhibition_name}, photo ${i + 1} of ${selected.photoItems.length}`"
+          :alt="item.caption || t('history.photoAlt', { name: selected.exhibition_name, number: i + 1, total: selected.photoItems.length })"
           decoding="async"
           :loading="i ? 'lazy' : 'eager'"
         />
@@ -99,16 +101,16 @@ async function remove(review) {
       </figure>
       <p v-if="selected.body" class="detail__body">{{ selected.body }}</p>
       <div class="detail__actions">
-        <a class="btn" :href="selected.exhibition_url" target="_blank" rel="noopener">View exhibition</a>
-        <button class="review__delete label" type="button" @click="remove(selected)">Delete review</button>
+        <a class="btn" :href="selected.exhibition_url" target="_blank" rel="noopener">{{ t("history.viewExhibition") }}</a>
+        <button class="review__delete label" type="button" @click="remove(selected)">{{ t("history.deleteReview") }}</button>
       </div>
     </article>
   </div>
 
   <div v-else class="page">
     <header class="header">
-      <h1 class="title caps">Visit History</h1>
-      <nav v-if="user && reviews.length" class="modes" aria-label="Display">
+      <h1 class="title caps">{{ t("history.title") }}</h1>
+      <nav v-if="user && reviews.length" class="modes" :aria-label="t('history.display')">
         <button
           v-for="m in MODES"
           :key="m.id"
@@ -116,7 +118,7 @@ async function remove(review) {
           class="modes__btn"
           :class="{ 'is-active': mode === m.id }"
           :aria-pressed="mode === m.id"
-          :aria-label="`Show ${m.label.toLowerCase()}`"
+          :aria-label="t('history.showMode', { mode: t(m.key) })"
           @click="mode = m.id"
         >
           <svg v-if="m.id === 'photos'" viewBox="0 0 24 24" aria-hidden="true">
@@ -131,27 +133,32 @@ async function remove(review) {
       </nav>
     </header>
 
-    <p v-if="!ready" class="state">Loading…</p>
-    <SignInPrompt v-else-if="!user" message="Sign in to keep a history of the exhibitions you visit, with your photos and reviews." />
+    <p v-if="!ready" class="state">{{ t("common.loading") }}</p>
+    <SignInPrompt v-else-if="!user" :message="t('signInPrompt.keepHistory')" />
     <div v-else-if="loadError" class="state">
-      <p>Couldn't load your reviews.</p>
-      <button class="btn" type="button" @click="reload">Try again</button>
+      <p>{{ t("history.loadError") }}</p>
+      <button class="btn" type="button" @click="reload">{{ t("common.tryAgain") }}</button>
     </div>
-    <p v-else-if="loading && !reviews.length" class="state">Loading…</p>
+    <p v-else-if="loading && !reviews.length" class="state">{{ t("common.loading") }}</p>
 
     <section v-else-if="!reviews.length" class="empty">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M15.5 4.5 19.5 8.5 8.5 19.5H4.5V15.5z" /><path d="m13 7 4 4" />
       </svg>
-      <p class="empty__title caps">No reviews yet</p>
-      <p class="empty__copy">Tap the pencil on an exhibition in Explore to write about your visit.</p>
-      <a class="btn" href="#">Go to Explore</a>
+      <p class="empty__title caps">{{ t("history.emptyTitle") }}</p>
+      <p class="empty__copy">{{ t("history.emptyDescription") }}</p>
+      <a class="btn" href="#">{{ t("history.goToExplore") }}</a>
     </section>
 
     <!-- Photos only: one tile per review, newest visit first. -->
     <ul v-else-if="mode === 'photos'" class="grid">
       <li v-for="r in reviews" :key="r.id">
-        <button class="tile" type="button" :aria-label="`${r.exhibition_name}, ${formatDay(r.visited_on)}`" @click="openReview(r.id)">
+        <button
+          class="tile"
+          type="button"
+          :aria-label="t('history.reviewTile', { name: r.exhibition_name, date: formatDay(r.visited_on, locale) })"
+          @click="openReview(r.id)"
+        >
           <img :src="r.photoUrls[0]" alt="" loading="lazy" decoding="async" />
           <svg v-if="r.photoUrls.length > 1" class="tile__multi" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="7" y="3" width="14" height="14" /><path d="M4 7v13a1 1 0 0 0 1 1h12" />
@@ -171,7 +178,7 @@ async function remove(review) {
             </svg>
           </span>
           <span class="review__text">
-            <span class="review__meta label">{{ r.gallery_name }} · {{ formatDay(r.visited_on) }}</span>
+            <span class="review__meta label">{{ r.gallery_name }} · {{ formatDay(r.visited_on, locale) }}</span>
             <span class="review__name">{{ r.exhibition_name }}</span>
             <span v-if="r.body" class="review__body">{{ r.body }}</span>
           </span>

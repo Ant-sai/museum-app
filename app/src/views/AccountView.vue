@@ -1,26 +1,43 @@
 <script setup>
-import { reactive, ref } from "vue";
+import { onMounted, onUnmounted, reactive, ref } from "vue";
 import { authConfigured, useAuth } from "../auth.js";
+import { setLocale } from "../i18n.js";
+import { useI18n } from "vue-i18n";
 
 defineProps({ data: Object, error: String });
 defineEmits(["retry"]);
 
 const { user, ready, displayName, callbackError, signUp, signIn, signInWith, signOut } = useAuth();
+const { t, locale } = useI18n();
 
 const MODES = [
-  { id: "signin", label: "Sign in" },
-  { id: "signup", label: "Create account" },
+  { id: "signin", key: "account.signIn" },
+  { id: "signup", key: "account.createAccount" },
 ];
 const PROVIDERS = [
-  { id: "naver", label: "Continue with Naver" },
-  { id: "kakao", label: "Continue with Kakao" },
-  { id: "google", label: "Continue with Google" },
+  { id: "naver", key: "account.continueNaver" },
+  { id: "kakao", key: "account.continueKakao" },
+  { id: "google", key: "account.continueGoogle" },
 ];
 
 const mode = ref("signin");
 const form = reactive({ firstName: "", lastName: "", email: "", password: "" });
 const busy = ref(false);
 const message = ref(null); // { kind: "error" | "info", text }
+const localeOpen = ref(false);
+const localePicker = ref(null);
+
+function chooseLocale(nextLocale) {
+  setLocale(nextLocale);
+  localeOpen.value = false;
+}
+
+function closeLocaleOnOutsidePointer(event) {
+  if (!localePicker.value?.contains(event.target)) localeOpen.value = false;
+}
+
+onMounted(() => document.addEventListener("pointerdown", closeLocaleOnOutsidePointer));
+onUnmounted(() => document.removeEventListener("pointerdown", closeLocaleOnOutsidePointer));
 
 function setMode(id) {
   mode.value = id;
@@ -34,7 +51,7 @@ async function submit() {
     if (mode.value === "signup") {
       const { needsConfirmation } = await signUp(form);
       if (needsConfirmation) {
-        message.value = { kind: "info", text: `We sent a confirmation link to ${form.email}. Open it to finish creating your account.` };
+        message.value = { kind: "info", text: t("account.confirmationSent", { email: form.email }) };
       }
     } else {
       await signIn(form);
@@ -59,25 +76,64 @@ async function social(provider) {
 
 <template>
   <div class="page">
-    <header>
-      <h1 class="title caps">Account</h1>
+    <header class="header">
+      <h1 class="title caps">{{ t("account.title") }}</h1>
+      <div ref="localePicker" class="locale-picker">
+        <span class="sr-only">{{ t("language.label") }}</span>
+        <button
+          type="button"
+          class="locale-picker__button"
+          :aria-label="t('language.label')"
+          aria-haspopup="listbox"
+          :aria-expanded="localeOpen"
+          @click="localeOpen = !localeOpen"
+          @keydown.esc="localeOpen = false"
+        >
+          <span>{{ locale === "ko" ? t("language.korean") : t("language.english") }}</span>
+          <svg class="locale-picker__chevron" :class="{ 'is-open': localeOpen }" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div v-if="localeOpen" class="locale-picker__menu" role="listbox" :aria-label="t('language.label')">
+          <button
+            type="button"
+            class="locale-picker__option"
+            :class="{ 'is-selected': locale === 'ko' }"
+            role="option"
+            :aria-selected="locale === 'ko'"
+            @click="chooseLocale('ko')"
+          >
+            {{ t("language.korean") }}
+          </button>
+          <button
+            type="button"
+            class="locale-picker__option"
+            :class="{ 'is-selected': locale === 'en' }"
+            role="option"
+            :aria-selected="locale === 'en'"
+            @click="chooseLocale('en')"
+          >
+            {{ t("language.english") }}
+          </button>
+        </div>
+      </div>
     </header>
 
     <section v-if="!authConfigured" class="panel">
-      <p class="copy">Accounts are not available yet.</p>
+      <p class="copy">{{ t("account.unavailable") }}</p>
     </section>
 
-    <p v-else-if="!ready" class="panel copy">Loading…</p>
+    <p v-else-if="!ready" class="panel copy">{{ t("common.loading") }}</p>
 
     <section v-else-if="user" class="panel">
-      <p class="eyebrow label">Signed in</p>
+      <p class="eyebrow label">{{ t("account.signedIn") }}</p>
       <h2 class="name caps">{{ displayName || user.email }}</h2>
       <p v-if="user.email" class="label">{{ user.email }}</p>
-      <button class="btn signout" type="button" @click="signOut">Sign out</button>
+      <button class="btn signout" type="button" @click="signOut">{{ t("account.signOut") }}</button>
     </section>
 
     <section v-else class="panel">
-      <nav class="tabs" role="tablist" aria-label="Account">
+      <nav class="tabs" role="tablist" :aria-label="t('account.title')">
         <button
           v-for="m in MODES"
           :key="m.id"
@@ -88,7 +144,7 @@ async function social(provider) {
           :aria-selected="mode === m.id"
           @click="setMode(m.id)"
         >
-          {{ m.label }}
+          {{ t(m.key) }}
         </button>
       </nav>
 
@@ -113,29 +169,29 @@ async function social(provider) {
             <path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z" />
             <path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z" />
           </svg>
-          {{ p.label }}
+          {{ t(p.key) }}
         </button>
       </div>
 
-      <p class="divider label"><span>or with email</span></p>
+      <p class="divider label"><span>{{ t("account.orWithEmail") }}</span></p>
 
       <form class="form" @submit.prevent="submit">
         <div v-if="mode === 'signup'" class="form__row">
           <label class="field">
-            <span class="field__label label">First name</span>
+            <span class="field__label label">{{ t("account.firstName") }}</span>
             <input v-model.trim="form.firstName" required autocomplete="given-name" />
           </label>
           <label class="field">
-            <span class="field__label label">Last name</span>
+            <span class="field__label label">{{ t("account.lastName") }}</span>
             <input v-model.trim="form.lastName" required autocomplete="family-name" />
           </label>
         </div>
         <label class="field">
-          <span class="field__label label">Email</span>
+          <span class="field__label label">{{ t("account.email") }}</span>
           <input v-model.trim="form.email" type="email" required autocomplete="email" />
         </label>
         <label class="field">
-          <span class="field__label label">Password</span>
+          <span class="field__label label">{{ t("account.password") }}</span>
           <input
             v-model="form.password"
             type="password"
@@ -143,7 +199,7 @@ async function social(provider) {
             :minlength="mode === 'signup' ? 8 : undefined"
             :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
           />
-          <span v-if="mode === 'signup'" class="field__hint label">At least 8 characters</span>
+          <span v-if="mode === 'signup'" class="field__hint label">{{ t("account.passwordHint") }}</span>
         </label>
 
         <p v-if="message || callbackError" class="message" :class="`message--${message?.kind ?? 'error'}`" role="alert">
@@ -151,7 +207,7 @@ async function social(provider) {
         </p>
 
         <button class="btn btn--accent submit" type="submit" :disabled="busy">
-          {{ busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in" }}
+          {{ busy ? t("account.pleaseWait") : t(mode === "signup" ? "account.createAccount" : "account.signIn") }}
         </button>
       </form>
     </section>
@@ -168,6 +224,83 @@ async function social(provider) {
   margin: 0;
   font-size: 13px;
   letter-spacing: 0.18em;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.locale-picker {
+  position: relative;
+  z-index: 4;
+}
+.locale-picker__button {
+  display: flex;
+  min-width: 96px;
+  height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px 8px 12px;
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+.locale-picker__button:hover,
+.locale-picker__button:focus-visible,
+.locale-picker__button[aria-expanded="true"] {
+  border-color: var(--color-text);
+}
+.locale-picker__chevron {
+  width: 14px;
+  flex: 0 0 14px;
+  margin-left: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duration) var(--ease);
+}
+.locale-picker__chevron.is-open {
+  transform: rotate(180deg);
+}
+.locale-picker__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 112px;
+  overflow: hidden;
+  padding: 4px;
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(42 33 28 / 0.12);
+}
+.locale-picker__option {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 12px;
+}
+.locale-picker__option:hover,
+.locale-picker__option:focus-visible {
+  background: var(--color-bg);
+}
+.locale-picker__option.is-selected {
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
 }
 .panel {
   margin-top: 56px;

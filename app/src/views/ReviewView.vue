@@ -4,6 +4,7 @@ import SignInPrompt from "../components/SignInPrompt.vue";
 import { useAuth } from "../auth.js";
 import { calendarMonthCells, formatMonthLabel, shiftIsoMonth, todaySeoul } from "../dates.js";
 import { useReviews } from "../reviews.js";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   exhibitionUrl: { type: String, default: "" },
@@ -17,6 +18,7 @@ const MAX_CAPTION = 200;
 
 const { user, ready } = useAuth();
 const { createReview } = useReviews();
+const { t, locale } = useI18n();
 
 const exhibition = computed(() => props.data?.exhibitions.find((e) => e.url === props.exhibitionUrl) ?? null);
 const galleryName = computed(() => {
@@ -38,9 +40,16 @@ const calendarOpen = ref(false);
 const calendarAbove = ref(false);
 const calendarMonth = ref(visitedOn.value.slice(0, 7));
 const today = todaySeoul();
-const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const weekDays = computed(() =>
+  Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.UTC(2023, 0, index + 1)).toLocaleDateString(locale.value, {
+      weekday: "short",
+      timeZone: "UTC",
+    }),
+  ),
+);
 
-const calendarTitle = computed(() => formatMonthLabel(calendarMonth.value, "en-US"));
+const calendarTitle = computed(() => formatMonthLabel(calendarMonth.value, locale.value));
 
 const calendarDays = computed(() => {
   return calendarMonthCells(calendarMonth.value, { padToWeeks: true }).map((cell) => ({
@@ -101,7 +110,7 @@ onUnmounted(() => document.removeEventListener("pointerdown", closeCalendarOnOut
 
 async function submit() {
   if (!photos.value.length) {
-    message.value = "Add at least one photo.";
+    message.value = t("review.addPhotoError");
     return;
   }
   busy.value = true;
@@ -126,19 +135,19 @@ async function submit() {
 <template>
   <div class="page">
     <header class="header">
-      <a class="back" href="#" aria-label="Back to Explore">
+      <a class="back" href="#" :aria-label="t('common.backToExplore')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
       </a>
-      <h1 class="title caps">Write a review</h1>
+      <h1 class="title caps">{{ t("review.title") }}</h1>
     </header>
 
-    <SignInPrompt v-if="ready && !user" message="Sign in to write reviews of the exhibitions you visit." />
-    <p v-else-if="!ready || (!data && !error)" class="state">Loading…</p>
+    <SignInPrompt v-if="ready && !user" :message="t('review.signInMessage')" />
+    <p v-else-if="!ready || (!data && !error)" class="state">{{ t("common.loading") }}</p>
     <div v-else-if="error" class="state">
       <p>{{ error }}</p>
-      <button class="btn" type="button" @click="$emit('retry')">Try again</button>
+      <button class="btn" type="button" @click="$emit('retry')">{{ t("common.tryAgain") }}</button>
     </div>
-    <p v-else-if="!exhibition" class="state">This exhibition is no longer listed.</p>
+    <p v-else-if="!exhibition" class="state">{{ t("review.notListed") }}</p>
 
     <form v-else class="form" @submit.prevent="submit">
       <div class="subject">
@@ -147,7 +156,7 @@ async function submit() {
       </div>
 
       <div class="field">
-        <span id="visited-on-label" class="field__label label">Visited on</span>
+        <span id="visited-on-label" class="field__label label">{{ t("review.visitedOn") }}</span>
         <div ref="datePicker" class="date-picker" @keydown.esc.stop="calendarOpen = false">
           <button
             id="visited-on-value"
@@ -170,13 +179,13 @@ async function submit() {
             class="calendar"
             :class="{ 'is-above': calendarAbove }"
             role="group"
-            aria-label="Choose visit date"
+            :aria-label="t('review.chooseDate')"
           >
             <div class="calendar__header">
               <button
                 class="calendar__nav"
                 type="button"
-                aria-label="Previous month"
+                :aria-label="t('calendar.previousMonth')"
                 @click="changeMonth(-1)"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
@@ -185,14 +194,14 @@ async function submit() {
               <button
                 class="calendar__nav"
                 type="button"
-                aria-label="Next month"
+                :aria-label="t('calendar.nextMonth')"
                 :disabled="calendarMonth >= today.slice(0, 7)"
                 @click="changeMonth(1)"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
               </button>
             </div>
-            <div class="calendar__grid" role="grid" aria-label="Calendar dates">
+            <div class="calendar__grid" role="grid" :aria-label="t('review.calendarDates')">
               <span v-for="day in weekDays" :key="day" class="calendar__weekday" role="columnheader">{{ day }}</span>
               <span v-for="day in calendarDays" :key="day.key" class="calendar__cell">
                 <button
@@ -215,36 +224,36 @@ async function submit() {
 
       <!-- Blog-style: each photo full width, its caption centred underneath. -->
       <fieldset class="field">
-        <legend class="field__label label">Photos <span class="field__hint">at least 1, up to {{ MAX_PHOTOS }}</span></legend>
+        <legend class="field__label label">{{ t("review.photos") }} <span class="field__hint">{{ t("review.photoLimit", { count: MAX_PHOTOS }) }}</span></legend>
         <figure v-for="(p, i) in photos" :key="p.preview" class="post-photo">
           <div class="post-photo__frame">
-            <img :src="p.preview" :alt="`Photo ${i + 1}`" />
+            <img :src="p.preview" :alt="t('review.photoAlt', { number: i + 1 })" />
             <div class="post-photo__tools">
-              <button type="button" :disabled="i === 0" :aria-label="`Move photo ${i + 1} up`" @click="movePhoto(i, -1)">
+              <button type="button" :disabled="i === 0" :aria-label="t('review.movePhotoUp', { number: i + 1 })" @click="movePhoto(i, -1)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
               </button>
               <button
                 type="button"
                 :disabled="i === photos.length - 1"
-                :aria-label="`Move photo ${i + 1} down`"
+                :aria-label="t('review.movePhotoDown', { number: i + 1 })"
                 @click="movePhoto(i, 1)"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
               </button>
-              <button type="button" :aria-label="`Remove photo ${i + 1}`" @click="removePhoto(i)">
+              <button type="button" :aria-label="t('review.removePhoto', { number: i + 1 })" @click="removePhoto(i)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
               </button>
             </div>
           </div>
           <figcaption>
-            <label class="sr-only" :for="`caption-${i}`">Caption for photo {{ i + 1 }}</label>
+            <label class="sr-only" :for="`caption-${i}`">{{ t("review.captionForPhoto", { number: i + 1 }) }}</label>
             <input
               :id="`caption-${i}`"
               v-model="p.caption"
               class="post-photo__caption"
               type="text"
               :maxlength="MAX_CAPTION"
-              placeholder="Add a caption"
+              :placeholder="t('review.captionPlaceholder')"
               enterkeyhint="done"
               @keydown.enter.prevent="$event.target.blur()"
             />
@@ -256,26 +265,26 @@ async function submit() {
             <rect x="3.5" y="5.5" width="17" height="13" rx="1" /><circle cx="9" cy="10" r="1.6" />
             <path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5" />
           </svg>
-          <span class="label">{{ photos.length ? "Add more photos" : "Add photos" }} · {{ photos.length }}/{{ MAX_PHOTOS }}</span>
+          <span class="label">{{ t(photos.length ? "review.addMorePhotos" : "review.addPhotos") }} · {{ photos.length }}/{{ MAX_PHOTOS }}</span>
         </label>
       </fieldset>
 
       <label class="field">
-        <span class="field__label label">Your review</span>
+        <span class="field__label label">{{ t("review.yourReview") }}</span>
         <textarea
           v-model="body"
           class="input textarea"
           rows="6"
           required
           maxlength="4000"
-          placeholder="What stayed with you?"
+          :placeholder="t('review.reviewPlaceholder')"
         ></textarea>
       </label>
 
       <p v-if="message" class="message" role="alert">{{ message }}</p>
 
       <button class="btn btn--accent submit" type="submit" :disabled="busy">
-        {{ busy ? "Saving…" : "Publish to my history" }}
+        {{ busy ? t("review.saving") : t("review.publish") }}
       </button>
     </form>
   </div>

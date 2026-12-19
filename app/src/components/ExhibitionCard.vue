@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { formatCardRange } from "../dates.js";
 import { useSavedExhibitions } from "../savedExhibitions.js";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   exhibition: { type: Object, required: true },
@@ -9,8 +10,16 @@ const props = defineProps({
 });
 
 const { isSaved, toggleSaved } = useSavedExhibitions();
+const { t, locale } = useI18n();
 const saved = computed(() => isSaved(props.exhibition.url));
-const dates = computed(() => formatCardRange(props.exhibition.startDate, props.exhibition.endDate));
+const dates = computed(() =>
+  formatCardRange(props.exhibition.startDate, props.exhibition.endDate, locale.value) ?? t("dates.tba"),
+);
+const savedLabel = computed(() =>
+  saved.value
+    ? t("card.removeSaved", { name: props.exhibition.name })
+    : t("card.save", { name: props.exhibition.name }),
+);
 const locations = computed(() =>
   (props.exhibition.locations ?? []).filter(
     (location) => location.trim().toLocaleLowerCase() !== props.galleryName.trim().toLocaleLowerCase(),
@@ -30,14 +39,14 @@ const imageFailed = ref(false);
         decoding="async"
         @error="imageFailed = true"
       />
-      <div v-else class="card__image-fallback label" role="img" :aria-label="`${exhibition.name} image unavailable`">
+      <div v-else class="card__image-fallback label" role="img" :aria-label="t('common.photoUnavailable', { name: exhibition.name })">
         {{ galleryName }}
       </div>
       <button
         class="card__action card__save"
         type="button"
         :aria-pressed="saved"
-        :aria-label="`${saved ? 'Remove' : 'Save'} ${exhibition.name} ${saved ? 'from' : 'to'} saved exhibitions`"
+        :aria-label="savedLabel"
         @click="toggleSaved(exhibition.url)"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -62,7 +71,7 @@ const imageFailed = ref(false);
         <a
           class="card__review"
           :href="`#review/${encodeURIComponent(exhibition.url)}`"
-          :aria-label="`Write a review of ${exhibition.name}`"
+          :aria-label="t('card.writeReview', { name: exhibition.name })"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15.5 4.5 19.5 8.5 8.5 19.5H4.5V15.5z" />

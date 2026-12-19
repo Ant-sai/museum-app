@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { calendarMonthCells, formatCardRange, formatMonthLabel, shiftIsoMonth, todaySeoul } from "../dates.js";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   data: { type: Object, default: null },
@@ -8,7 +9,15 @@ const props = defineProps({
 });
 defineEmits(["retry"]);
 
-const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+const { t, locale } = useI18n();
+const WEEKDAYS = computed(() =>
+  Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.UTC(2023, 0, index + 1)).toLocaleDateString(locale.value, {
+      weekday: "narrow",
+      timeZone: "UTC",
+    }),
+  ),
+);
 const today = todaySeoul();
 const selected = ref(today);
 const month = ref(today.slice(0, 7));
@@ -17,7 +26,7 @@ function shiftMonth(delta) {
   month.value = shiftIsoMonth(month.value, delta);
 }
 
-const monthLabel = computed(() => formatMonthLabel(month.value, "en-GB"));
+const monthLabel = computed(() => formatMonthLabel(month.value, locale.value));
 
 const exhibitions = computed(() => (props.data?.exhibitions ?? []).filter((e) => e.startDate && e.endDate));
 const galleryNames = computed(() =>
@@ -43,7 +52,7 @@ const cells = computed(() => {
 
 const selectedLabel = computed(() =>
   new Date(`${selected.value}T00:00:00Z`)
-    .toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
+    .toLocaleDateString(locale.value, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
 );
 
 // Exhibitions on view on the selected day: openings first, then closings, then by end date.
@@ -56,8 +65,8 @@ const onView = computed(() => {
 });
 
 function badge(e) {
-  if (e.startDate === selected.value) return "Opens today";
-  if (e.endDate === selected.value) return "Last day";
+  if (e.startDate === selected.value) return t("calendar.opensToday");
+  if (e.endDate === selected.value) return t("calendar.lastDay");
   return null;
 }
 
@@ -73,17 +82,16 @@ function goToday() {
 <template>
   <div class="page">
     <header class="header">
-      <h1 class="title caps">Calendar</h1>
-      <p class="copy">Openings and closings by day.</p>
+      <h1 class="title caps">{{ t("calendar.title") }}</h1>
     </header>
 
-    <section class="calendar" aria-label="Exhibition calendar">
+    <section class="calendar" :aria-label="t('calendar.exhibitionCalendar')">
       <div class="calendar__head">
-        <button class="nav-btn" type="button" aria-label="Previous month" @click="shiftMonth(-1)">
+        <button class="nav-btn" type="button" :aria-label="t('calendar.previousMonth')" @click="shiftMonth(-1)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <h2 class="calendar__month caps">{{ monthLabel }}</h2>
-        <button class="nav-btn" type="button" aria-label="Next month" @click="shiftMonth(1)">
+        <button class="nav-btn" type="button" :aria-label="t('calendar.nextMonth')" @click="shiftMonth(1)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
@@ -98,7 +106,7 @@ function goToday() {
             class="day"
             :class="{ 'is-today': cell.iso === today, 'is-selected': cell.iso === selected }"
             :aria-pressed="cell.iso === selected"
-            :aria-label="`${cell.iso}${cell.opening ? `, ${cell.opening} opening` : ''}${cell.closing ? `, ${cell.closing} closing` : ''}`"
+            :aria-label="`${cell.iso}${cell.opening ? `, ${t('calendar.openingCount', cell.opening)}` : ''}${cell.closing ? `, ${t('calendar.closingCount', cell.closing)}` : ''}`"
             @click="select(cell.iso)"
           >
             <span class="day__number">{{ cell.day }}</span>
@@ -111,9 +119,9 @@ function goToday() {
       </div>
 
       <div class="calendar__foot">
-        <span class="legend label"><span class="dot dot--opening" /> Opening</span>
-        <span class="legend label"><span class="dot dot--closing" /> Closing</span>
-        <button v-if="selected !== today" class="btn btn--accent today-btn" type="button" @click="goToday">Today</button>
+        <span class="legend label"><span class="dot dot--opening" /> {{ t("calendar.opening") }}</span>
+        <span class="legend label"><span class="dot dot--closing" /> {{ t("calendar.closing") }}</span>
+        <button v-if="selected !== today" class="btn btn--accent today-btn" type="button" @click="goToday">{{ t("calendar.today") }}</button>
       </div>
     </section>
 
@@ -121,10 +129,10 @@ function goToday() {
       <h2 class="day-list__title caps">{{ selectedLabel }}</h2>
       <div v-if="error" class="state">
         <p>{{ error }}</p>
-        <button class="btn" type="button" @click="$emit('retry')">Try again</button>
+        <button class="btn" type="button" @click="$emit('retry')">{{ t("common.tryAgain") }}</button>
       </div>
-      <p v-else-if="!data" class="state">Loading…</p>
-      <p v-else-if="!onView.length" class="state">No exhibitions on view this day.</p>
+      <p v-else-if="!data" class="state">{{ t("common.loading") }}</p>
+      <p v-else-if="!onView.length" class="state">{{ t("calendar.noExhibitions") }}</p>
       <a
         v-for="e in onView"
         :key="e.url + e.name"
@@ -141,7 +149,7 @@ function goToday() {
           <span class="row__name">{{ e.name }}</span>
           <span class="row__meta label">
             <span v-if="badge(e)" class="row__badge">{{ badge(e) }}</span>
-            {{ formatCardRange(e.startDate, e.endDate) }}
+            {{ formatCardRange(e.startDate, e.endDate, locale) ?? t("dates.tba") }}
           </span>
         </span>
       </a>

@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "Main",
+    "explore": "Explore",
+    "calendar": "Calendar",
+    "history": "Visit History",
+    "account": "Account"
+  },
+  "language": {
+    "label": "Language",
+    "korean": "한국어",
+    "english": "English"
+  },
+  "common": {
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "backToExplore": "Back to Explore",
+    "photoUnavailable": "{name} image unavailable"
+  },
+  "dates": {
+    "tba": "Dates TBA",
+    "lastDay": "Last day",
+    "dayLeft": "{count} day left",
+    "daysLeft": "{count} days left",
+    "opensTomorrow": "Opens tomorrow",
+    "opensInDays": "Opens in {count} days"
+  },
+  "app": {
+    "loadError": "Couldn't load exhibitions."
+  },
+  "explore": {
+    "title": "Explore",
+    "closeSearch": "Close search",
+    "search": "Search exhibitions",
+    "searchPlaceholder": "Search exhibitions or galleries",
+    "status": "Status",
+    "current": "Current",
+    "upcoming": "Upcoming",
+    "gallery": "Gallery",
+    "allGalleries": "All galleries",
+    "saved": "Saved",
+    "exhibition": "exhibition",
+    "exhibitions": "exhibitions",
+    "updated": "Updated {date}",
+    "noMatches": "No exhibitions match “{query}”.",
+    "noSavedYet": "No saved exhibitions yet. Tap the bookmark on an exhibition to save it.",
+    "noSavedCurrent": "No saved exhibitions on view.",
+    "noSavedUpcoming": "No saved upcoming exhibitions.",
+    "noAtGallery": "No exhibitions {status} at {gallery}.",
+    "noExhibitions": "No exhibitions {status}.",
+    "currentStatus": "on view",
+    "upcomingStatus": "upcoming"
+  },
+  "card": {
+    "removeSaved": "Remove {name} from saved exhibitions",
+    "save": "Save {name} to saved exhibitions",
+    "writeReview": "Write a review of {name}"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "exhibitionCalendar": "Exhibition calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "opening": "Opening",
+    "closing": "Closing",
+    "today": "Today",
+    "noExhibitions": "No exhibitions on view this day.",
+    "opensToday": "Opens today",
+    "lastDay": "Last day",
+    "openingCount": "{count} opening | {count} openings",
+    "closingCount": "{count} closing | {count} closings"
+  },
+  "account": {
+    "title": "Account",
+    "unavailable": "Accounts are not available yet.",
+    "signedIn": "Signed in",
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "continueNaver": "Continue with Naver",
+    "continueKakao": "Continue with Kakao",
+    "continueGoogle": "Continue with Google",
+    "orWithEmail": "or with email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "pleaseWait": "Please wait…",
+    "confirmationSent": "We sent a confirmation link to {email}. Open it to finish creating your account."
+  },
+  "signInPrompt": {
+    "required": "Sign in required",
+    "signIn": "Sign in",
+    "reviews": "Sign in to write reviews of the exhibitions you visit.",
+    "seeReviews": "Sign in to see your reviews.",
+    "keepHistory": "Sign in to keep a history of the exhibitions you visit, with your photos and reviews."
+  },
+  "history": {
+    "title": "Visit History",
+    "photos": "Photos",
+    "photosAndText": "Photos & text",
+    "display": "Display",
+    "showMode": "Show {mode}",
+    "reviewMissing": "This review doesn't exist anymore.",
+    "allReviews": "See all reviews",
+    "viewExhibition": "View exhibition",
+    "deleteReview": "Delete review",
+    "deleteConfirmation": "Delete your review of “{name}”?",
+    "deleteError": "Couldn't delete the review: {error}",
+    "loadError": "Couldn't load your reviews.",
+    "emptyTitle": "No reviews yet",
+    "emptyDescription": "Tap the pencil on an exhibition in Explore to write about your visit.",
+    "goToExplore": "Go to Explore",
+    "photoAlt": "{name}, photo {number} of {total}",
+    "reviewTile": "{name}, {date}"
+  },
+  "review": {
+    "title": "Write a review",
+    "signInMessage": "Sign in to write reviews of the exhibitions you visit.",
+    "notListed": "This exhibition is no longer listed.",
+    "visitedOn": "Visited on",
+    "chooseDate": "Choose visit date",
+    "calendarDates": "Calendar dates",
+    "photos": "Photos",
+    "photoLimit": "at least 1, up to {count}",
+    "movePhotoUp": "Move photo {number} up",
+    "movePhotoDown": "Move photo {number} down",
+    "removePhoto": "Remove photo {number}",
+    "photoAlt": "Photo {number}",
+    "captionForPhoto": "Caption for photo {number}",
+    "captionPlaceholder": "Add a caption",
+    "addMorePhotos": "Add more photos",
+    "addPhotos": "Add photos",
+    "yourReview": "Your review",
+    "reviewPlaceholder": "What stayed with you?",
+    "addPhotoError": "Add at least one photo.",
+    "saving": "Saving…",
+    "publish": "Publish to my history"
+  }
+}

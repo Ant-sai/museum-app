@@ -48,18 +48,19 @@ export function statusOf(e, today = todaySeoul()) {
   return e.status;
 }
 
-const fmt = (iso, opts) => new Date(toUtc(iso)).toLocaleDateString("en-GB", { timeZone: "UTC", ...opts });
+const fmt = (iso, opts, locale = "en-GB") =>
+  new Date(toUtc(iso)).toLocaleDateString(locale, { timeZone: "UTC", ...opts });
 
 /** "2026-08-28" + "2026-10-31" → "28 Aug – 31 Oct 2026" */
-export function formatRange(start, end) {
-  if (!start || !end) return "Dates TBA";
+export function formatRange(start, end, locale = "en") {
+  if (!start || !end) return null;
   const sameYear = start.slice(0, 4) === end.slice(0, 4);
-  const from = fmt(start, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
-  return `${from} – ${fmt(end, { day: "numeric", month: "short", year: "numeric" })}`;
+  const from = fmt(start, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }, locale);
+  return `${from} – ${fmt(end, { day: "numeric", month: "short", year: "numeric" }, locale)}`;
 }
 
-export function formatCardRange(start, end) {
-  if (!start || !end) return "Dates TBA";
+export function formatCardRange(start, end, locale = "en") {
+  if (!start || !end) return null;
   const compact = (iso) => `${iso.slice(0, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
   const finish = start.slice(0, 4) === end.slice(0, 4)
     ? `${end.slice(5, 7)}.${end.slice(8, 10)}`
@@ -67,20 +68,28 @@ export function formatCardRange(start, end) {
   return `${compact(start)} — ${finish}`;
 }
 
-/** Short hint shown on each card: "Last day", "12 days left", "Opens in 3 days"… */
+/** Return a translation key and parameters for the short hint shown on each card. */
 export function countdown(e, today = todaySeoul()) {
   const status = statusOf(e, today);
   if (status === "current" && e.endDate) {
     const left = daysBetween(today, e.endDate);
-    if (left === 0) return "Last day";
-    return left <= 14 ? `${left} day${left > 1 ? "s" : ""} left` : null;
+    if (left === 0) return { key: "dates.lastDay", params: {} };
+    if (left > 14) return null;
+    return { key: left === 1 ? "dates.dayLeft" : "dates.daysLeft", params: { count: left } };
   }
   if (status === "upcoming" && e.startDate) {
     const until = daysBetween(today, e.startDate);
-    return until === 1 ? "Opens tomorrow" : `Opens in ${until} days`;
+    if (until === 1) return { key: "dates.opensTomorrow", params: {} };
+    return { key: "dates.opensInDays", params: { count: until } };
   }
   return null;
 }
 
 /** "2026-08-28" → "28 August 2026" */
-export const formatDay = (iso) => fmt(iso, { day: "numeric", month: "long", year: "numeric" });
+export const formatDay = (iso, locale = "en-GB") =>
+  new Date(toUtc(iso)).toLocaleDateString(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
