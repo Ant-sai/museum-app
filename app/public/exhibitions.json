@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T01:06:11.420Z",
+  "generatedAt": "2026-12-28T00:41:05.207Z",
   "galleries": [
     {
       "id": "kukje",
@@ -217,20 +217,6 @@
       ],
       "image": "https://museumhanmi.or.kr/wp-content/uploads/2026/10/roger-poster_homepage-724x1024.png",
       "url": "https://museumhanmi.or.kr/post_exhibition/%e3%80%8aroger-ballen-the-works-drawing-meets-photography%e3%80%8b/"
-    },
-    {
-      "gallery": "hyundai",
-      "status": "current",
-      "names": {
-        "ko": "IMAGINATIO"
-      },
-      "startDate": "2026-11-11",
-      "endDate": "2026-12-27",
-      "locations": [
-        "Hyundai Hwarang"
-      ],
-      "image": "https://www.galleryhyundai.com/public/2026/10/22/12/3/54/8abf1811-f5d4-447a-947a-e789f2c05982.resize_large.jpg",
-      "url": "https://www.galleryhyundai.com/exhibition/view/17"
     },
     {
       "gallery": "mmca",
